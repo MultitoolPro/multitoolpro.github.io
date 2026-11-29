@@ -1,0 +1,99 @@
+# MultiToolPro
+
+> MultiToolPro offers 50+ free online tools for digital studios, photocopy shops, students, and everyday users. All 72+ utilities run 100% client-side inside the browser with no server uploads.
+
+- Website: https://multitoolpro.github.io/
+- Sitemap: https://multitoolpro.github.io/sitemap.xml
+- Author: Bidhan (https://github.com/bidhanbd)
+
+## Core Workspaces
+- Gmail Tools Workspace: Live 2FA TOTP Authenticator, Secure Password Generator, Bulk Email Generator
+- Live TV Player: Multi-server HLS (.m3u8) IPTV channel directory and player
+
+## Popular & Studio Essentials
+- স্টুডিও ফটো ও ফাইল ডাটাবেজ: Login-free local IndexedDB photo & file vault
+- ID Card Crop to PDF: Front & Back A4 print-ready layout
+- Passport Crop to PDF: Auto A4 layout & PDF export
+- NID Front-Back Joiner: Combine both sides on single A4 sheet
+- Passport Photo Maker: Custom BG color & A4 grid
+- Studio Photo Print Layout: Passport & stamp copies on A4
+- 2FA Authenticator: Live 6-digit TOTP code generator
+- Professional CV Maker: Printable standard PDF CV
+
+## Govt, NID & Civic Services
+- ভোটার স্থানান্তর ফরম-১৩ জেনারেট: EC Voter Migration Form-13 A4 print
+- জন্ম ও মৃত্যু নিবন্ধন অনলাইন যাচাই ✔: BDRIS 17-digit check & verification portal
+- জন্ম নিবন্ধনের জন্য আবেদন পত্র: New Birth Registration A4 application
+- মৃত্যু নিবন্ধনের জন্য আবেদন পত্র: Death Registration A4 application
+- পারিবারিক সনদ মেকার: Union / Pourashava Family Certificate
+- সামাজিক নিরাপত্তা কর্মসূচি পোর্টাল: DSS allowance portal, checklist & status links
+- সহজ অনলাইন আবেদন ও ফরম প্রিন্ট: Govt service portals & cover slip print
+- Police GD Writing: Lost document/mobile GD A4 application
+- Affidavit Writer: Stamp-ready BN/EN affidavit templates
+- Property Distribution: Islamic Farayez land & cash calculator
+
+## Image, Photo & Signature Studio
+- Advanced Image Cropping Tool: Aspect ratios, rotate, flip & PNG/JPG/PDF export
+- Free Image Background Remover: Transparent PNG & custom solid BG replacement
+- Image Enhancer: Brightness, contrast, saturation & 3x3 sharpness
+- Image Compressor & KB Limiter: Compress photos to exact target KB
+- Bulk Image Converter: Batch convert PNG, JPG & WEBP
+- iPhone Image Converter: Convert HEIC / HEIF photos to JPG/PNG
+- Photo Name & Date Adder: Add name & date strip below photo
+- Teletalk Photo & Sig Resizer: Exact 300x300 & 300x80 px export
+- Bangla Sign Maker Pro: Typed transparent PNG Bangla signature
+- Signature BG Remover: Clean paper background & recolor ink
+- Digital Signature Pad: Draw & save transparent PNG
+- ফটোশপ মাস্টার শর্টকাট: Adobe Photoshop keyboard shortcuts (Win & Mac)
+
+## PDF, Documents & Legal Writers
+- Bulk Image to PDF: Convert photos into single A4 PDF
+- Multi-Image to PDF: 1, 2, or 4 photos per A4 page grid layout
+- PDF Merge & Split: Combine PDFs or extract page ranges
+- PDF Compressor: Optimize PDF file sizes client-side
+- A4 Page Typing: Rich text document editor & A4 print / DOC export
+- Stamp & Document Writer: Legal paper adjustable top-margin writer
+- চুক্তিপত্র রাইটিং: House rent, shop & partnership deeds
+- Ready Notice Maker: Official A4 notice builder (BN/EN)
+- Job & Cover Letter Writing: Ready BN/EN templates & print
+- A4 লিফলেট মেকার: Design & print promo A4 flyers
+- Biodata Maker: Job & marriage biodata print/PDF
+- Student ID Card Maker: Vertical/horizontal school ID PNG/PDF
+- Visiting Card Maker: 300 DPI business card PNG/PDF
+
+## Business, Billing & Office
+- Invoice Maker: Official A4 invoices with tax & discount
+- Quotation Maker: Business price quotes & PDF
+- Cash Memo Maker: Auto-calculating A5/A4 receipt & print
+- স্যালারি শীট মেকার: Employee payroll table with CSV & print export
+- Online Excel Editor: Formulas (=SUM, =AVG, =MIN, =MAX, =COUNT) & XLSX/CSV import/export
+- Photocopy Cost Calculator: Per-page paper, ink & profit calculator
+- QR Code Generator: URL, Text, WiFi & Email QR with PNG export
+- Barcode Generator: CODE128, EAN-13, UPC, CODE39, ITF-14 PNG/SVG export
+
+## Education & Exam Tools
+- বাংলাদেশ পরীক্ষার রেজাল্ট চেক: SSC, HSC, NU, BTEB result links & GPA calculator
+- পরীক্ষার প্রশ্নপত্র মেকার: Create & print CQ / MCQ question papers
+- OMR Sheet Generator: Printable 25-100 MCQ answer sheets
+
+## Bangla, Translation & Text
+- বাংলা ফন্ট কনভার্টার: Unicode ⇄ Bijoy (SutonnyMJ) converter
+- Phonetic Converter: English to Bengali phonetic typing
+- Bangla to Banglish: Instant phonetic transliteration
+- English or Bengali Translator: EN ⇄ BN text translation & speech
+- Image to Text (OCR): Extract Bangla & English text from images
+- WhatsApp Txt Formatter: Bold, italic, lists & direct WhatsApp send
+- Duplicate Cleaner: Separate unique & duplicate rows
+
+## Calculators, Media & Utilities
+- Age Calculator: Exact years, months & days
+- Date to Words (BN-EN): Convert dates into English & Bengali words
+- Land Area Calculator: Decimal, Katha, Bigha & Acre
+- Height & Weight Converter: Feet/Inches to CM & KG to Lbs
+- Currency & P2P Rate: USDT/USD/BDT/INR converter
+- Bengali Calendar (EN-BN-AR): English, Bangla & Hijri dates
+- ভিডিও কপিরাইট বাইপাস টুলস: Client-side video editor (speed, filter, crop, flip, mute)
+- Screen Recorder: Record screen & audio locally to WebM
+- Text Encryption & Decryption: AES-256 GCM Unicode-safe cipher
+- IP Address Checker: Public IP, ISP, city & coordinates
+- Net Speed Test: Ping & real download Mbps measurement
