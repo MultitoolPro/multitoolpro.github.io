@@ -25059,7 +25059,11 @@ function runModalDuplicate() {
    7. INLINE WORKSPACE: 2FA, PASSWORD, EMAIL, LIVE TV & VISITOR COUNTERS
    ========================================================================== */
 const toB = n => String(n).replace(/\d/g, x => '০১২৩৪৫৬৭৮৯'[x]);
-function clear2FA() { document.getElementById('otpSecretField').value = ''; update2FA(); }
+function clear2FA() {
+  const el = document.getElementById('otpSecretField');
+  if (el) { el.value = ''; el.focus(); }
+  update2FA();
+}
 function update2FA() {
   try {
     if (!window.otplib || !window.otplib.authenticator) return;
