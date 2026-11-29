@@ -25,6 +25,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" crossorigin="anonymous" defer></script>
 
 <style>
 :root {
@@ -463,6 +466,31 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .mode-card-btn { padding: 14px 10px; }
   .mode-card-title { font-size: 12.5px; }
 }
+/* BUILDER STUDIO LAYOUT & PREVIEW SYSTEM (idcardpro design system) */
+.mtp-studio-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 18px; align-items: start; }
+@media (max-width: 860px) { .mtp-studio-grid { grid-template-columns: 1fr; } }
+.mtp-panel { background: #f8fafc; padding: 16px; border-radius: 16px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 10px; }
+.mtp-sec { border-top: 1px dashed #cbd5e1; padding-top: 10px; }
+.mtp-sec-title { font-size: 12.5px; font-weight: 800; color: var(--brand); display: block; margin-bottom: 6px; }
+.mtp-lbl { font-size: 11.5px; font-weight: 700; color: #334155; display: block; margin-bottom: 4px; }
+.mtp-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mtp-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+@media (max-width: 540px) { .mtp-grid-2, .mtp-grid-3 { grid-template-columns: 1fr; } }
+.mtp-stage { background: #334155; border-radius: 16px; padding: 14px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.3); overflow-x: auto; }
+.mtp-stage-tag { color: #fde047; font-size: 11px; font-weight: 900; letter-spacing: 1px; text-align: center; margin-bottom: 8px; text-transform: uppercase; }
+.mtp-paper { background: #ffffff; padding: 34px 30px; border-radius: 6px; min-height: 500px; font-family: "SolaimanLipi", "Inter", sans-serif; font-size: 13px; line-height: 1.7; color: #111827; box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
+.mtp-toolbar { display: flex; flex-wrap: wrap; gap: 6px; background: #f1f5f9; padding: 8px; border-radius: 10px; border: 1px solid #e2e8f0; align-items: center; }
+.mtp-tool-btn { background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; transition: var(--transition); }
+.mtp-tool-btn:hover { background: #eef2ff; border-color: var(--brand); color: var(--brand); }
+.mtp-tab-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.mtp-tab-btn { background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 6px 12px; border-radius: 50px; font-size: 12px; font-weight: 700; cursor: pointer; transition: var(--transition); }
+.mtp-tab-btn.active { background: var(--brand); border-color: var(--brand); color: #ffffff; }
+.mtp-checker-bg { background-image: linear-gradient(45deg, #e2e8f0 25%, transparent 25%), linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e2e8f0 75%), linear-gradient(-45deg, transparent 75%, #e2e8f0 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; background-color: #ffffff; }
+.mtp-dyn-row { display: grid; gap: 6px; background: #ffffff; padding: 8px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 6px; }
+.mtp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.mtp-table th, .mtp-table td { border: 1px solid #cbd5e1; padding: 6px 8px; }
+.mtp-table th { background: #f1f5f9; font-weight: 800; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
@@ -1250,6 +1278,7 @@ function openUniversalModal(title, subtitle, bodyHtml, maxWidth = '880px') {
 }
 
 function closeUniversalModal() {
+  if (typeof cleanupModalResources === 'function') cleanupModalResources();
   const overlay = document.getElementById('universalModal');
   overlay.classList.remove('open');
   document.getElementById('uModalBody').innerHTML = '';
@@ -1666,10 +1695,10 @@ function launchTool(id) {
     return;
   }
 
-  /* 6. IMAGE COMPRESSOR & KB LIMITER + BULK IMAGE CONVERTER */
-  if (id === 'imgkb' || id === 'imgconverter' || id === 'enhancer') {
+  /* 6. IMAGE COMPRESSOR & KB LIMITER */
+  if (id === 'imgkb') {
     openUniversalModal(
-      '<i class="fa-solid fa-compress"></i> Image Compressor, Enhancer &amp; Format Converter',
+      '<i class="fa-solid fa-compress"></i> Image Compressor &amp; KB Limiter',
       'যেকোনো ছবি নির্দিষ্ট KB-তে কম্প্রেস করুন এবং JPG, PNG বা WEBP ফরম্যাটে ডাউনলোড করুন',
       `<div class="mtp-drop-zone" onclick="document.getElementById('imgOptIn').click()">
         <i class="fa-solid fa-image" style="font-size:32px;color:#f59e0b;"></i>
@@ -1711,7 +1740,7 @@ function launchTool(id) {
     return;
   }
 
-  if (id === 'pdfms' || id === 'pdfcompressor') {
+  if (id === 'pdfms') {
     openUniversalModal(
       '<i class="fa-solid fa-file-pdf"></i> PDF Merger &amp; Page Extractor (Client-Side)',
       'একাধিক PDF ফাইল একত্রিত (Merge) করুন অথবা নির্দিষ্ট পেজ আলাদা (Split) করুন',
@@ -1734,7 +1763,7 @@ function launchTool(id) {
   }
 
   /* 8. BANGLA SIGN MAKER & DIGITAL SIGNATURE PAD */
-  if (id === 'banglasign' || id === 'sigpad' || id === 'sigremover') {
+  if (id === 'banglasign' || id === 'sigpad') {
     openUniversalModal(
       '<i class="fa-solid fa-signature"></i> Bangla Sign Maker &amp; Digital Signature Pad',
       'নাম টাইপ করে অথবা মাউস/টাচ দিয়ে স্বাক্ষর এঁকে Transparent PNG ডাউনলোড করুন',
@@ -1761,31 +1790,7 @@ function launchTool(id) {
     return;
   }
 
-  /* 9. QR CODE & BARCODE GENERATOR */
-  if (id === 'qrgen' || id === 'barcode') {
-    openUniversalModal(
-      '<i class="fa-solid fa-qrcode"></i> QR Code &amp; Barcode Generator',
-      'যেকোনো লিংক, টেক্সট বা নম্বরের হাই-রেজোলিউশন QR কোড এবং বারকোড তৈরি করুন',
-      `<div style="display:grid;gap:12px;">
-        <input type="text" id="codeGenInput" value="https://multitoolpro.github.io/" oninput="renderCodes()" class="light-input" placeholder="Enter URL, Text or Number...">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center;margin-top:10px;">
-          <div style="background:#f8fafc;padding:16px;border-radius:14px;border:1px solid #e2e8f0;">
-            <strong style="display:block;margin-bottom:10px;color:#4f46e5;">QR Code</strong>
-            <div id="qrRenderBox" style="display:flex;justify-content:center;"></div>
-          </div>
-          <div style="background:#f8fafc;padding:16px;border-radius:14px;border:1px solid #e2e8f0;">
-            <strong style="display:block;margin-bottom:10px;color:#059669;">Barcode (CODE128)</strong>
-            <svg id="barcodeRenderSvg" style="max-width:100%;"></svg>
-          </div>
-        </div>
-      </div>`,
-      '640px'
-    );
-    renderCodes();
-    return;
-  }
-
-  /* 10. AGE, DATE TO WORDS, LAND, UNIT, PHOTOCOPY COST & PROPERTY CALCULATORS */
+  /* 9. AGE, LAND, UNIT, CALENDAR, CURRENCY, CRYPTO, DUPLICATE */
   if (id === 'age') {
     openUniversalModal(
       '<i class="fa-solid fa-cake-candles"></i> Age Calculator (বয়স ক্যালকুলেটর)',
@@ -1837,7 +1842,6 @@ function launchTool(id) {
     return;
   }
 
-  /* 11. BANGLA TO BANGLISH, DATE TO WORDS, COPYCOST, PROPERTY, CALENDAR, CURRENCY, EXCEL, RECORDER, CRYPTO, DUPLICATE, IP, SPEEDTEST, CV, DOCUMENT WRITERS */
   if (id === 'calendar') {
     openUniversalModal('<i class="fa-solid fa-calendar-days"></i> বাংলা ক্যালেন্ডার (EN-BN-AR)', 'ইংরেজি, বাংলা ও হিজরি পঞ্জিকা', '<div id="nativeCalContainer"></div>', '620px');
     renderNativeBanglaCalendar(new Date());
@@ -1877,26 +1881,20 @@ function launchTool(id) {
     return;
   }
 
-  /* PREVENT WRONG TOOL FALLBACK */
-if (id !== 'gdmaker') {
-    const toolCard = document.querySelector(
-        `.mode-card-btn[data-tool-id="${id}"]`
-    );
-
-    const toolName = toolCard
-        ?.querySelector('.mode-card-title')
-        ?.textContent.trim() || id;
-
-    showToast(
-        `${toolName}: এই Tool-এর নিজস্ব Builder এখনো যুক্ত করা হয়নি।`
-    );
-
-    console.warn(
-        `No dedicated builder registered for tool: ${id}`
-    );
-
+  /* 10. REGISTERED DEDICATED TOOL BUILDERS */
+  if (typeof TOOL_BUILDERS === 'object' && TOOL_BUILDERS[id]) {
+    TOOL_BUILDERS[id]();
     return;
-}
+  }
+
+  /* PREVENT WRONG TOOL FALLBACK */
+  if (id !== 'gdmaker') {
+    const toolCard = document.querySelector(`.mode-card-btn[data-tool-id="${id}"]`);
+    const toolName = toolCard?.querySelector('.mode-card-title')?.textContent.trim() || id;
+    showToast(`${toolName}: এই Tool-এর নিজস্ব Builder এখনো যুক্ত করা হয়নি।`);
+    console.warn(`No dedicated builder registered for tool: ${id}`);
+    return;
+  }
   
   /* Universal A4 Document / Form / CV / Invoice / Notice / GD / Affidavit / Letter / Receipt / OMR Builder for remaining document tools */
   openUniversalModal(
@@ -2007,24 +2005,2222 @@ function syncGdPreview() {
 
 function printGdDocument() {
   const content = document.getElementById('gdA4Paper')?.innerHTML || '';
-  const win = window.open('', '_blank');
-  win.document.write(`<html><head><title>Police GD Application</title><style>body{font-family:'SolaimanLipi',Arial,sans-serif;padding:25mm 20mm;line-height:2;font-size:15px;color:#000;}</style></head><body>${content}</body></html>`);
-  win.document.close();
-  win.focus();
-  win.print();
+  printHtmlSheet('Police GD Application', content, "body{font-family:'SolaimanLipi',Arial,sans-serif;padding:25mm 20mm;line-height:2;font-size:15px;color:#000;}");
 }
 
 /* ==========================================================================
-   6. TOOL HELPER FUNCTIONS
+   6. TOOL HELPER FUNCTIONS & ALL DEDICATED TOOL BUILDERS
    ========================================================================== */
-function printA4EditorArea() {
-  const content = document.getElementById('a4DocEditorBox')?.innerHTML || '';
-  const w = window.open('', '_blank');
-  w.document.write(`<html><head><title>Print Document</title><style>body{font-family:'SolaimanLipi',Arial,sans-serif;padding:20mm;line-height:1.7;}</style></head><body>${content}</body></html>`);
-  w.document.close();
-  w.focus();
-  w.print();
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+
+function printHtmlSheet(title, bodyHtml, extraCss = '') {
+  const w = window.open('', '_blank');
+  if (!w) { showToast('Pop-up blocked! Allow pop-ups to Print / Save PDF'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escHtml(title)}</title><link href="https://fonts.maateen.me/solaiman-lipi/font.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><style>*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}@page{size:A4;margin:12mm;}body{margin:0;font-family:'SolaimanLipi','Inter',Arial,sans-serif;color:#111827;line-height:1.65;}@media print{.no-print{display:none!important;}}${extraCss}</style></head><body>${bodyHtml}</body></html>`);
+  w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 250);
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function readImgFile(file, cb) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => cb(im, r.result);
+    im.src = r.result;
+  };
+  r.readAsDataURL(file);
+}
+
+function cleanupModalResources() {
+  if (window._recState) {
+    try {
+      if (window._recState.mediaRecorder && window._recState.mediaRecorder.state !== 'inactive') window._recState.mediaRecorder.stop();
+      window._recState.stream?.getTracks().forEach(t => t.stop());
+      window._recState.micStream?.getTracks().forEach(t => t.stop());
+      window._recState.audioCtx?.close().catch(() => {});
+      clearInterval(window._recState.timer);
+    } catch {}
+    window._recState = null;
+  }
+  if (window._speedAbort) { try { window._speedAbort.abort(); } catch {} window._speedAbort = null; }
+  const ve = document.getElementById('vePreviewVideo');
+  if (ve) { try { ve.pause(); } catch {} }
+}
+
+function printA4EditorArea() {
+  const ed = document.getElementById('a4DocEditorBox');
+  const content = ed?.innerHTML || '';
+  const pad = document.getElementById('a4_margin')?.value || '20';
+  const ff = document.getElementById('a4_font')?.value || "'SolaimanLipi','Inter',sans-serif";
+  const lh = document.getElementById('a4_lh')?.value || '1.7';
+  printHtmlSheet('A4 Document', content, `@page{size:A4;margin:${pad}mm;}body{font-family:${ff};line-height:${lh};font-size:14px;padding:4px;}`);
+}
+
+/* --- A. QR CODE GENERATOR (URL, WiFi, Email, Phone + PNG Export) --- */
+function openQrGenTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-qrcode"></i> QR Code Generator',
+    'URL, Text, WiFi, Email বা Phone এর কাস্টম কালার QR কোড তৈরি ও PNG ডাউনলোড করুন',
+    `<div class="mtp-tab-row">
+      <button type="button" class="mtp-tab-btn active" onclick="setQrTab('text',this)">URL / Text</button>
+      <button type="button" class="mtp-tab-btn" onclick="setQrTab('wifi',this)">WiFi QR</button>
+      <button type="button" class="mtp-tab-btn" onclick="setQrTab('email',this)">Email</button>
+      <button type="button" class="mtp-tab-btn" onclick="setQrTab('phone',this)">Phone</button>
+    </div>
+    <div id="qr_tab_text"><input type="text" id="qr_textIn" value="https://multitoolpro.github.io/" oninput="renderQrTool()" class="light-input" placeholder="Enter URL or text..."></div>
+    <div id="qr_tab_wifi" class="mtp-grid-3" style="display:none;">
+      <input type="text" id="qr_wifiSsid" placeholder="WiFi Name (SSID)" oninput="renderQrTool()" class="light-input">
+      <input type="text" id="qr_wifiPass" placeholder="Password" oninput="renderQrTool()" class="light-input">
+      <select id="qr_wifiEnc" onchange="renderQrTool()" class="light-select"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">No Password</option></select>
+    </div>
+    <div id="qr_tab_email" class="mtp-grid-2" style="display:none;">
+      <input type="email" id="qr_emailTo" placeholder="example@mail.com" oninput="renderQrTool()" class="light-input">
+      <input type="text" id="qr_emailSub" placeholder="Subject (optional)" oninput="renderQrTool()" class="light-input">
+    </div>
+    <div id="qr_tab_phone" style="display:none;"><input type="text" id="qr_phoneIn" placeholder="+8801XXXXXXXXX" oninput="renderQrTool()" class="light-input"></div>
+    <div class="mtp-grid-3" style="margin:12px 0;background:#f8fafc;padding:12px;border-radius:12px;border:1px solid #e2e8f0;">
+      <div><label class="mtp-lbl">Foreground</label><input type="color" id="qr_fg" value="#111827" oninput="renderQrTool()" class="light-input" style="height:38px;padding:3px;"></div>
+      <div><label class="mtp-lbl">Background</label><input type="color" id="qr_bg" value="#ffffff" oninput="renderQrTool()" class="light-input" style="height:38px;padding:3px;"></div>
+      <div><label class="mtp-lbl">Size (px)</label><select id="qr_size" onchange="renderQrTool()" class="light-select"><option value="180">180×180</option><option value="240" selected>240×240</option><option value="320">320×320</option></select></div>
+    </div>
+    <div style="text-align:center;background:#f8fafc;padding:18px;border-radius:14px;border:1px solid #e2e8f0;">
+      <div id="qr_renderBox" style="display:inline-flex;padding:10px;background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.08);"></div>
+    </div>
+    <div style="text-align:center;margin-top:14px;">
+      <button type="button" class="btn-success-ui" onclick="downloadQrPng()"><i class="fa-solid fa-download"></i> Download QR PNG</button>
+    </div>`,
+    '640px'
+  );
+  window._qrMode = 'text';
+  renderQrTool();
+}
+function setQrTab(mode, btn) {
+  window._qrMode = mode;
+  document.querySelectorAll('.mtp-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['text','wifi','email','phone'].forEach(t => {
+    const el = document.getElementById('qr_tab_' + t);
+    if (el) el.style.display = t === mode ? (t === 'wifi' || t === 'email' ? 'grid' : 'block') : 'none';
+  });
+  renderQrTool();
+}
+function renderQrTool() {
+  const m = window._qrMode || 'text';
+  let payload = 'https://multitoolpro.github.io/';
+  if (m === 'text') payload = document.getElementById('qr_textIn')?.value || 'MultiToolPro';
+  else if (m === 'wifi') payload = `WIFI:T:${document.getElementById('qr_wifiEnc')?.value || 'WPA'};S:${document.getElementById('qr_wifiSsid')?.value || ''};P:${document.getElementById('qr_wifiPass')?.value || ''};;`;
+  else if (m === 'email') payload = `mailto:${document.getElementById('qr_emailTo')?.value || ''}?subject=${encodeURIComponent(document.getElementById('qr_emailSub')?.value || '')}`;
+  else if (m === 'phone') payload = `tel:${document.getElementById('qr_phoneIn')?.value || ''}`;
+  const box = document.getElementById('qr_renderBox');
+  if (!box || !window.QRCode) return;
+  const sz = parseInt(document.getElementById('qr_size')?.value || '240', 10);
+  box.innerHTML = '';
+  new QRCode(box, {
+    text: payload || ' ',
+    width: sz, height: sz,
+    colorDark: document.getElementById('qr_fg')?.value || '#111827',
+    colorLight: document.getElementById('qr_bg')?.value || '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
+function downloadQrPng() {
+  const c = document.querySelector('#qr_renderBox canvas');
+  if (c) { downloadCanvasAs(c, 'MultiToolPro-QR.png'); showToast('QR PNG Downloaded ✓'); return; }
+  const img = document.querySelector('#qr_renderBox img');
+  if (img) { const a = document.createElement('a'); a.href = img.src; a.download = 'MultiToolPro-QR.png'; a.click(); }
+}
+
+/* --- B. BARCODE GENERATOR (CODE128, EAN-13, UPC, CODE39, ITF-14 + PNG/SVG) --- */
+function openBarcodeTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-barcode"></i> Barcode Generator',
+    'CODE128, EAN-13, UPC, CODE39 ও ITF-14 বারকোড তৈরি ও PNG/SVG ডাউনলোড করুন',
+    `<div class="mtp-grid-2" style="margin-bottom:10px;">
+      <div><label class="mtp-lbl">Barcode Data / Number</label><input type="text" id="bc_val" value="MTP-2026-001" oninput="renderBarcodeTool()" class="light-input" placeholder="Enter data or digits..."></div>
+      <div><label class="mtp-lbl">Format</label><select id="bc_fmt" onchange="renderBarcodeTool()" class="light-select"><option value="CODE128">CODE128 (Any Text)</option><option value="EAN13">EAN-13 (12-13 digits)</option><option value="UPC">UPC-A (11-12 digits)</option><option value="CODE39">CODE39</option><option value="ITF14">ITF-14 (14 digits)</option></select></div>
+    </div>
+    <div class="mtp-grid-3" style="background:#f8fafc;padding:12px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:12px;">
+      <div><label class="mtp-lbl">Bar Width: <b id="bc_wLbl">2</b></label><input type="range" id="bc_w" min="1" max="4" step="0.5" value="2" oninput="renderBarcodeTool()" style="width:100%;"></div>
+      <div><label class="mtp-lbl">Height: <b id="bc_hLbl">80</b>px</label><input type="range" id="bc_h" min="40" max="150" value="80" oninput="renderBarcodeTool()" style="width:100%;"></div>
+      <div style="display:flex;align-items:center;justify-content:center;"><label style="font-size:12.5px;font-weight:700;"><input type="checkbox" id="bc_showTxt" checked onchange="renderBarcodeTool()"> Show Text</label></div>
+    </div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;text-align:center;">
+      <svg id="bc_svg" style="max-width:100%;"></svg>
+      <p id="bc_err" style="color:#dc2626;font-size:12px;font-weight:700;margin:6px 0 0;"></p>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;">
+      <button type="button" class="btn-success-ui" onclick="downloadBarcodePng()"><i class="fa-solid fa-download"></i> Save PNG</button>
+      <button type="button" class="btn-primary-ui" onclick="downloadBarcodeSvg()"><i class="fa-solid fa-code"></i> Save SVG</button>
+    </div>`,
+    '640px'
+  );
+  renderBarcodeTool();
+}
+function renderBarcodeTool() {
+  const val = document.getElementById('bc_val')?.value || '';
+  const fmt = document.getElementById('bc_fmt')?.value || 'CODE128';
+  const w = parseFloat(document.getElementById('bc_w')?.value || '2');
+  const h = parseInt(document.getElementById('bc_h')?.value || '80', 10);
+  const disp = document.getElementById('bc_showTxt')?.checked ?? true;
+  document.getElementById('bc_wLbl').textContent = w;
+  document.getElementById('bc_hLbl').textContent = h;
+  const errEl = document.getElementById('bc_err');
+  try {
+    JsBarcode('#bc_svg', val || ' ', { format: fmt, width: w, height: h, displayValue: disp, background: '#ffffff', lineColor: '#111827', margin: 12 });
+    if (errEl) errEl.textContent = '';
+  } catch {
+    if (errEl) errEl.textContent = `Invalid input for ${fmt} format (check required digit count).`;
+  }
+}
+function downloadBarcodePng() {
+  const svg = document.getElementById('bc_svg');
+  if (!svg) return;
+  const xml = new XMLSerializer().serializeToString(svg);
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = img.width || 400; c.height = img.height || 140;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0);
+    downloadCanvasAs(c, 'MultiToolPro-Barcode.png');
+    showToast('Barcode PNG Downloaded ✓');
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+}
+function downloadBarcodeSvg() {
+  const svg = document.getElementById('bc_svg');
+  if (!svg) return;
+  downloadBlob(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }), 'MultiToolPro-Barcode.svg');
+}
+
+/* --- C. DEDICATED PDF COMPRESSOR --- */
+function openPdfCompressorTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-file-zipper" style="color:#dc2626;"></i> PDF Compressor (Client-Side Optimizer)',
+    'যেকোনো PDF ফাইলের সাইজ কমিয়ে হালকা ও মেইল-ফ্রেন্ডলি করুন',
+    `<div class="mtp-drop-zone" onclick="document.getElementById('pcomp_in').click()">
+      <i class="fa-solid fa-file-pdf" style="font-size:34px;color:#dc2626;"></i>
+      <p id="pcomp_lbl" style="margin:6px 0 0;font-weight:700;">Select PDF File to Compress</p>
+      <input type="file" id="pcomp_in" accept="application/pdf" style="display:none;" onchange="window._pcompFile=this.files[0];if(this.files[0])document.getElementById('pcomp_lbl').textContent=this.files[0].name+' ('+Math.round(this.files[0].size/1024)+' KB)';">
+    </div>
+    <div style="margin:14px 0;background:#f8fafc;padding:12px;border-radius:12px;border:1px solid #e2e8f0;">
+      <label class="mtp-lbl">Compression Level</label>
+      <select id="pcomp_level" class="light-select">
+        <option value="high">High Quality (150 DPI, Best Readability)</option>
+        <option value="balanced" selected>Balanced (~110 DPI, Recommended)</option>
+        <option value="extreme">Maximum Compression (~75 DPI, Smallest File)</option>
+      </select>
+    </div>
+    <div style="text-align:center;">
+      <button type="button" class="btn-primary-ui" onclick="runPdfCompress()"><i class="fa-solid fa-compress"></i> Compress &amp; Download PDF</button>
+      <p id="pcomp_status" style="font-size:13px;font-weight:800;color:#059669;margin-top:10px;"></p>
+    </div>`,
+    '580px'
+  );
+  window._pcompFile = null;
+}
+async function runPdfCompress() {
+  const file = window._pcompFile || document.getElementById('pcomp_in')?.files?.[0];
+  if (!file) { showToast('Select a PDF file first'); return; }
+  const status = document.getElementById('pcomp_status');
+  const lvl = document.getElementById('pcomp_level')?.value || 'balanced';
+  const cfg = lvl === 'high' ? { scale: 1.5, q: 0.82 } : lvl === 'extreme' ? { scale: 0.8, q: 0.45 } : { scale: 1.1, q: 0.65 };
+  status.style.color = '#4f46e5';
+  status.textContent = 'Compressing PDF pages...';
+  try {
+    const ab = await file.arrayBuffer();
+    if (window.pdfjsLib && window.jspdf) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdfDoc = await pdfjsLib.getDocument({ data: ab }).promise;
+      const { jsPDF } = window.jspdf;
+      let outPdf = null;
+      for (let p = 1; p <= pdfDoc.numPages; p++) {
+        status.textContent = `Rendering page ${p} / ${pdfDoc.numPages}...`;
+        const page = await pdfDoc.getPage(p);
+        const vp = page.getViewport({ scale: cfg.scale });
+        const c = document.createElement('canvas');
+        c.width = vp.width; c.height = vp.height;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        const imgData = c.toDataURL('image/jpeg', cfg.q);
+        const ptW = vp.width * 0.75, ptH = vp.height * 0.75;
+        if (!outPdf) outPdf = new jsPDF({ orientation: ptW > ptH ? 'l' : 'p', unit: 'pt', format: [ptW, ptH] });
+        else outPdf.addPage([ptW, ptH], ptW > ptH ? 'l' : 'p');
+        outPdf.addImage(imgData, 'JPEG', 0, 0, ptW, ptH, undefined, 'FAST');
+      }
+      const blob = outPdf.output('blob');
+      const origKb = Math.round(file.size / 1024), newKb = Math.round(blob.size / 1024);
+      const saved = Math.max(0, Math.round((1 - blob.size / file.size) * 100));
+      status.style.color = '#059669';
+      status.textContent = `Done! ${origKb} KB ➔ ${newKb} KB (${saved}% reduced)`;
+      downloadBlob(blob, 'Compressed-' + file.name);
+      showToast('Compressed PDF Downloaded ✓');
+    } else if (window.PDFLib) {
+      const doc = await PDFLib.PDFDocument.load(ab);
+      const bytes = await doc.save({ useObjectStreams: true });
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      status.style.color = '#059669';
+      status.textContent = `Optimized: ${Math.round(file.size/1024)} KB ➔ ${Math.round(blob.size/1024)} KB`;
+      downloadBlob(blob, 'Optimized-' + file.name);
+    }
+  } catch (e) {
+    status.style.color = '#dc2626';
+    status.textContent = 'Compression error: ' + (e.message || 'Invalid PDF');
+  }
+}
+
+/* --- D. SIGNATURE BACKGROUND REMOVER --- */
+function openSigRemoverTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-eraser" style="color:#b91c1c;"></i> Signature Background Remover',
+    'সাদা কাগজে করা স্বাক্ষরের ছবি আপলোড করে ব্যাকগ্রাউন্ড রিমুভ ও Transparent PNG সেভ করুন',
+    `<div class="mtp-drop-zone" onclick="document.getElementById('srem_in').click()">
+      <i class="fa-solid fa-signature" style="font-size:30px;color:#b91c1c;"></i>
+      <p style="margin:6px 0 0;font-weight:700;">Upload Signature Photo (White/Paper Background)</p>
+      <input type="file" id="srem_in" accept="image/*" style="display:none;" onchange="loadSigRemoverImg(this.files[0])">
+    </div>
+    <div class="mtp-grid-3" style="margin:12px 0;background:#f8fafc;padding:12px;border-radius:12px;border:1px solid #e2e8f0;">
+      <div><label class="mtp-lbl">BG Threshold: <b id="srem_thVal">175</b></label><input type="range" id="srem_th" min="70" max="245" value="175" oninput="renderSigRemover()" style="width:100%;"></div>
+      <div><label class="mtp-lbl">Ink Darkness: <b id="srem_dkVal">120</b>%</label><input type="range" id="srem_dk" min="80" max="200" value="120" oninput="renderSigRemover()" style="width:100%;"></div>
+      <div><label class="mtp-lbl">Ink Color</label><select id="srem_clr" onchange="renderSigRemover()" class="light-select"><option value="black">Pure Black (#000)</option><option value="blue">Royal Blue (#1d4ed8)</option><option value="orig">Keep Original</option></select></div>
+    </div>
+    <div class="mtp-checker-bg" style="border:1px solid #cbd5e1;border-radius:14px;padding:14px;text-align:center;min-height:170px;">
+      <canvas id="srem_canvas" style="max-width:100%;max-height:260px;"></canvas>
+    </div>
+    <div style="text-align:center;margin-top:14px;">
+      <button type="button" class="btn-success-ui" onclick="if(window._sremImg)downloadCanvasAs(document.getElementById('srem_canvas'),'Clean-Signature.png');else showToast('Upload image first');"><i class="fa-solid fa-download"></i> Download Transparent PNG</button>
+    </div>`,
+    '660px'
+  );
+  window._sremImg = null;
+}
+function loadSigRemoverImg(file) {
+  readImgFile(file, im => { window._sremImg = im; renderSigRemover(); });
+}
+function renderSigRemover() {
+  const c = document.getElementById('srem_canvas'), im = window._sremImg;
+  if (!c || !im) return;
+  const th = parseInt(document.getElementById('srem_th').value, 10);
+  const dk = parseInt(document.getElementById('srem_dk').value, 10) / 100;
+  const clr = document.getElementById('srem_clr').value;
+  document.getElementById('srem_thVal').textContent = th;
+  document.getElementById('srem_dkVal').textContent = Math.round(dk * 100);
+  const scale = Math.min(1, 900 / Math.max(im.width, im.height));
+  c.width = Math.round(im.width * scale); c.height = Math.round(im.height * scale);
+  const ctx = c.getContext('2d');
+  ctx.drawImage(im, 0, 0, c.width, c.height);
+  const imgData = ctx.getImageData(0, 0, c.width, c.height);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    if (lum >= th) { d[i + 3] = 0; continue; }
+    const edgeAlpha = lum > th - 30 ? Math.round(((th - lum) / 30) * 255) : 255;
+    d[i + 3] = Math.min(d[i + 3], edgeAlpha);
+    if (clr === 'black') { d[i] = 10; d[i + 1] = 15; d[i + 2] = 28; }
+    else if (clr === 'blue') { d[i] = 29; d[i + 1] = 78; d[i + 2] = 216; }
+    else {
+      d[i] = Math.max(0, Math.min(255, d[i] / dk));
+      d[i + 1] = Math.max(0, Math.min(255, d[i + 1] / dk));
+      d[i + 2] = Math.max(0, Math.min(255, d[i + 2] / dk));
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+/* --- E. IMAGE ENHANCER (Brightness, Contrast, Saturation, Sharpness Convolution) --- */
+function openEnhancerTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-wand-sparkles" style="color:#6366f1;"></i> Image Enhancer &amp; Sharpener',
+    'অস্পষ্ট ছবি বা ডকুমেন্টের Brightness, Contrast, Saturation এবং Sharpness উন্নত করুন',
+    `<div class="mtp-drop-zone" onclick="document.getElementById('enh_in').click()">
+      <p style="margin:0;font-weight:700;"><i class="fa-solid fa-upload"></i> Upload Photo / Scanned Document</p>
+      <input type="file" id="enh_in" accept="image/*" style="display:none;" onchange="readImgFile(this.files[0],im=>{window._enhImg=im;renderEnhancer();})">
+    </div>
+    <div class="mtp-grid-2" style="margin:12px 0;background:#f8fafc;padding:12px;border-radius:12px;border:1px solid #e2e8f0;">
+      <div><label class="mtp-lbl">Brightness: <b id="enh_bV">100</b>%</label><input type="range" id="enh_b" min="50" max="160" value="100" oninput="renderEnhancer()" style="width:100%;"></div>
+      <div><label class="mtp-lbl">Contrast: <b id="enh_cV">100</b>%</label><input type="range" id="enh_c" min="50" max="180" value="100" oninput="renderEnhancer()" style="width:100%;"></div>
+      <div><label class="mtp-lbl">Saturation: <b id="enh_sV">100</b>%</label><input type="range" id="enh_s" min="0" max="200" value="100" oninput="renderEnhancer()" style="width:100%;"></div>
+      <div><label class="mtp-lbl">Sharpness: <b id="enh_shV">25</b>%</label><input type="range" id="enh_sh" min="0" max="100" value="25" oninput="renderEnhancer()" style="width:100%;"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;">
+      <button type="button" class="mtp-tool-btn" onclick="presetEnh(108,118,115,50)">✨ Auto Enhance</button>
+      <button type="button" class="mtp-tool-btn" onclick="presetEnh(112,145,0,70)">📄 Crisp B&amp;W Doc</button>
+      <button type="button" class="mtp-tool-btn" onclick="presetEnh(100,100,100,0)">↺ Reset</button>
+    </div>
+    <div style="background:#0f172a;padding:12px;border-radius:14px;text-align:center;">
+      <canvas id="enh_canvas" style="max-width:100%;max-height:300px;border-radius:8px;background:#fff;"></canvas>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px;">
+      <button type="button" class="btn-success-ui" onclick="if(window._enhImg)downloadCanvasAs(document.getElementById('enh_canvas'),'Enhanced.png');else showToast('Upload image first');">Save PNG</button>
+      <button type="button" class="btn-primary-ui" onclick="if(window._enhImg)downloadCanvasAs(document.getElementById('enh_canvas'),'Enhanced.jpg','image/jpeg',0.95);else showToast('Upload image first');">Save JPG</button>
+    </div>`,
+    '680px'
+  );
+  window._enhImg = null;
+}
+function presetEnh(b, c, s, sh) {
+  document.getElementById('enh_b').value = b; document.getElementById('enh_c').value = c;
+  document.getElementById('enh_s').value = s; document.getElementById('enh_sh').value = sh;
+  renderEnhancer();
+}
+function renderEnhancer() {
+  const c = document.getElementById('enh_canvas'), im = window._enhImg;
+  if (!c || !im) return;
+  const b = document.getElementById('enh_b').value, ct = document.getElementById('enh_c').value;
+  const s = document.getElementById('enh_s').value, sh = parseInt(document.getElementById('enh_sh').value, 10) / 100;
+  document.getElementById('enh_bV').textContent = b; document.getElementById('enh_cV').textContent = ct;
+  document.getElementById('enh_sV').textContent = s; document.getElementById('enh_shV').textContent = Math.round(sh * 100);
+  const scale = Math.min(1, 1200 / Math.max(im.width, im.height));
+  const w = Math.round(im.width * scale), h = Math.round(im.height * scale);
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.filter = `brightness(${b}%) contrast(${ct}%) saturate(${s}%)`;
+  ctx.drawImage(im, 0, 0, w, h);
+  ctx.filter = 'none';
+  if (sh > 0 && w > 2 && h > 2) {
+    const src = ctx.getImageData(0, 0, w, h), out = ctx.createImageData(w, h);
+    const sd = src.data, od = out.data;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = (y * w + x) * 4;
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
+          od[idx] = sd[idx]; od[idx+1] = sd[idx+1]; od[idx+2] = sd[idx+2]; od[idx+3] = sd[idx+3];
+          continue;
+        }
+        for (let ch = 0; ch < 3; ch++) {
+          const val = 5 * sd[idx+ch] - sd[idx-4+ch] - sd[idx+4+ch] - sd[idx-w*4+ch] - sd[idx+w*4+ch];
+          od[idx+ch] = Math.max(0, Math.min(255, sd[idx+ch] * (1 - sh) + val * sh));
+        }
+        od[idx+3] = sd[idx+3];
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+  }
+}
+
+/* --- F. BULK / SINGLE IMAGE FORMAT CONVERTER --- */
+function openImgConverterTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-file-export" style="color:#854d0e;"></i> Image Format Converter (PNG / JPG / WEBP)',
+    'এক বা একাধিক ছবি একসাথে PNG, JPG অথবা WEBP ফরম্যাটে কনভার্ট করে ডাউনলোড করুন',
+    `<div class="mtp-drop-zone" onclick="document.getElementById('imgc_in').click()">
+      <p style="margin:0;font-weight:700;">Select One or Multiple Images</p>
+      <input type="file" id="imgc_in" accept="image/*" multiple style="display:none;" onchange="window._imgcFiles=Array.from(this.files||[]);document.getElementById('imgc_cnt').textContent=window._imgcFiles.length+' file(s) ready';">
+    </div>
+    <p id="imgc_cnt" style="text-align:center;font-weight:700;color:#4f46e5;margin:8px 0;">0 file(s) selected</p>
+    <div class="mtp-grid-3" style="background:#f8fafc;padding:12px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:12px;">
+      <div><label class="mtp-lbl">Target Format</label><select id="imgc_fmt" class="light-select"><option value="image/png">PNG (.png)</option><option value="image/jpeg">JPG (.jpg)</option><option value="image/webp">WEBP (.webp)</option></select></div>
+      <div><label class="mtp-lbl">Quality (JPG/WEBP)</label><input type="number" id="imgc_q" value="92" min="10" max="100" class="light-input"></div>
+      <div><label class="mtp-lbl">Max Width (0 = Orig)</label><input type="number" id="imgc_maxw" value="0" min="0" class="light-input"></div>
+    </div>
+    <div style="text-align:center;"><button type="button" class="btn-success-ui" onclick="runBulkImgConvert()"><i class="fa-solid fa-arrows-rotate"></i> Convert &amp; Download All</button></div>
+    <div id="imgc_list" style="margin-top:12px;display:grid;gap:6px;"></div>`,
+    '620px'
+  );
+  window._imgcFiles = [];
+}
+async function runBulkImgConvert() {
+  if (!window._imgcFiles?.length) { showToast('Select images first'); return; }
+  const fmt = document.getElementById('imgc_fmt').value;
+  const ext = fmt.split('/')[1].replace('jpeg', 'jpg');
+  const q = Math.min(1, Math.max(0.1, (parseInt(document.getElementById('imgc_q').value, 10) || 92) / 100));
+  const maxW = parseInt(document.getElementById('imgc_maxw').value, 10) || 0;
+  const out = document.getElementById('imgc_list');
+  out.innerHTML = '';
+  for (const f of window._imgcFiles) {
+    const im = await new Promise(res => readImgFile(f, res));
+    const scale = maxW > 0 && im.width > maxW ? maxW / im.width : 1;
+    const c = document.createElement('canvas');
+    c.width = Math.round(im.width * scale); c.height = Math.round(im.height * scale);
+    const ctx = c.getContext('2d');
+    if (fmt === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
+    ctx.drawImage(im, 0, 0, c.width, c.height);
+    const url = c.toDataURL(fmt, q);
+    const name = f.name.replace(/\.[^.]+$/, '') + '.' + ext;
+    const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+    out.innerHTML += `<div style="display:flex;justify-content:space-between;background:#ecfdf5;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;"><span>${escHtml(name)} (${c.width}×${c.height})</span><a href="${url}" download="${escHtml(name)}" style="color:#059669;">Download</a></div>`;
+  }
+  showToast('Conversion Complete ✓');
+}
+
+/* --- G. ADVANCE IMAGE CROP (Interactive Canvas Crop, Aspect Ratios, Rotate, Flip) --- */
+function openImageCropTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-crop-simple"></i> Advance Image Crop Studio',
+    'মাউস বা আঙুল দিয়ে সিলেক্ট করে ছবি ক্রপ, রোটেট, ফ্লিপ এবং PNG/JPG/PDF এক্সপোর্ট করুন',
+    `<div class="mtp-drop-zone" onclick="document.getElementById('crop_in').click()" style="margin-bottom:12px;">
+      <p style="margin:0;font-weight:700;"><i class="fa-solid fa-image"></i> Upload Image to Crop</p>
+      <input type="file" id="crop_in" accept="image/*" style="display:none;" onchange="loadCropSrcImg(this.files[0])">
+    </div>
+    <div class="mtp-toolbar" style="margin-bottom:10px;">
+      <span style="font-size:11.5px;font-weight:800;color:#4f46e5;">Ratio:</span>
+      <button type="button" class="mtp-tool-btn" onclick="setCropRatio(0)">Free</button>
+      <button type="button" class="mtp-tool-btn" onclick="setCropRatio(1)">1:1</button>
+      <button type="button" class="mtp-tool-btn" onclick="setCropRatio(4/3)">4:3</button>
+      <button type="button" class="mtp-tool-btn" onclick="setCropRatio(16/9)">16:9</button>
+      <button type="button" class="mtp-tool-btn" onclick="setCropRatio(0.8)">Passport 4:5</button>
+      <button type="button" class="mtp-tool-btn" onclick="rotCrop(-90)">↺ -90°</button>
+      <button type="button" class="mtp-tool-btn" onclick="rotCrop(90)">↻ +90°</button>
+      <button type="button" class="mtp-tool-btn" onclick="window._cropSt.flipH*=-1;renderCropWorkspace();">⇄ Flip</button>
+    </div>
+    <div class="mtp-studio-grid">
+      <div class="mtp-stage" style="text-align:center;">
+        <div class="mtp-stage-tag">DRAG ON IMAGE TO SELECT CROP AREA</div>
+        <canvas id="crop_canvas" style="max-width:100%;background:#0f172a;border-radius:8px;cursor:crosshair;touch-action:none;"></canvas>
+      </div>
+      <div class="mtp-panel" style="text-align:center;">
+        <span class="mtp-sec-title">CROPPED PREVIEW</span>
+        <div class="mtp-checker-bg" style="border:1px solid #cbd5e1;border-radius:12px;padding:10px;min-height:200px;display:flex;align-items:center;justify-content:center;">
+          <canvas id="crop_outCanvas" style="max-width:100%;max-height:260px;"></canvas>
+        </div>
+        <div id="crop_dimLbl" style="font-size:12px;font-weight:700;color:#4f46e5;">0 × 0 px</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn-success-ui" onclick="downloadCanvasAs(document.getElementById('crop_outCanvas'),'Cropped.png')">Save PNG</button>
+          <button type="button" class="btn-primary-ui" onclick="downloadCanvasAs(document.getElementById('crop_outCanvas'),'Cropped.jpg','image/jpeg',0.95)">Save JPG</button>
+          <button type="button" class="btn-dark-ui" onclick="exportCanvasToA4PDF(document.getElementById('crop_outCanvas'),'Cropped-A4.pdf')">Save A4 PDF</button>
+        </div>
+      </div>
+    </div>`,
+    '980px'
+  );
+  window._cropSt = { img: null, rot: 0, flipH: 1, ratio: 0, rect: null, dragging: false, sx: 0, sy: 0, srcCanvas: document.createElement('canvas') };
+  initCropCanvasEvents();
+}
+function loadCropSrcImg(file) {
+  readImgFile(file, im => { window._cropSt.img = im; window._cropSt.rot = 0; window._cropSt.flipH = 1; window._cropSt.rect = null; renderCropWorkspace(); });
+}
+function setCropRatio(r) {
+  window._cropSt.ratio = r;
+  if (r > 0 && window._cropSt.rect) {
+    window._cropSt.rect.h = Math.round(window._cropSt.rect.w / r);
+    drawCropOverlay();
+  }
+}
+function rotCrop(deg) { window._cropSt.rot = (window._cropSt.rot + deg + 360) % 360; window._cropSt.rect = null; renderCropWorkspace(); }
+function renderCropWorkspace() {
+  const st = window._cropSt, im = st?.img;
+  if (!im) return;
+  const sc = st.srcCanvas;
+  const swap = st.rot === 90 || st.rot === 270;
+  sc.width = swap ? im.height : im.width; sc.height = swap ? im.width : im.height;
+  const sctx = sc.getContext('2d');
+  sctx.save();
+  sctx.translate(sc.width / 2, sc.height / 2);
+  sctx.rotate((st.rot * Math.PI) / 180);
+  sctx.scale(st.flipH, 1);
+  sctx.drawImage(im, -im.width / 2, -im.height / 2);
+  sctx.restore();
+  const c = document.getElementById('crop_canvas');
+  const fit = Math.min(1, 460 / sc.width, 360 / sc.height);
+  c.width = Math.max(120, Math.round(sc.width * fit));
+  c.height = Math.max(120, Math.round(sc.height * fit));
+  if (!st.rect) st.rect = { x: Math.round(c.width * 0.1), y: Math.round(c.height * 0.1), w: Math.round(c.width * 0.8), h: Math.round(c.height * 0.8) };
+  drawCropOverlay();
+}
+function drawCropOverlay() {
+  const st = window._cropSt, c = document.getElementById('crop_canvas');
+  if (!st?.img || !c) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.drawImage(st.srcCanvas, 0, 0, c.width, c.height);
+  const r = st.rect;
+  if (!r || r.w < 4 || r.h < 4) return;
+  ctx.fillStyle = 'rgba(15,23,42,0.52)';
+  ctx.fillRect(0, 0, c.width, r.y);
+  ctx.fillRect(0, r.y + r.h, c.width, c.height - (r.y + r.h));
+  ctx.fillRect(0, r.y, r.x, r.h);
+  ctx.fillRect(r.x + r.w, r.y, c.width - (r.x + r.w), r.h);
+  ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.strokeRect(r.x, r.y, r.w, r.h);
+  const out = document.getElementById('crop_outCanvas');
+  const sx = st.srcCanvas.width / c.width, sy = st.srcCanvas.height / c.height;
+  const cw = Math.max(1, Math.round(r.w * sx)), ch = Math.max(1, Math.round(r.h * sy));
+  out.width = cw; out.height = ch;
+  out.getContext('2d').drawImage(st.srcCanvas, Math.round(r.x * sx), Math.round(r.y * sy), cw, ch, 0, 0, cw, ch);
+  document.getElementById('crop_dimLbl').textContent = `${cw} × ${ch} px`;
+}
+function initCropCanvasEvents() {
+  const c = document.getElementById('crop_canvas');
+  if (!c) return;
+  const pt = e => {
+    const b = c.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return [Math.max(0, Math.min(c.width, (t.clientX - b.left) * (c.width / b.width))), Math.max(0, Math.min(c.height, (t.clientY - b.top) * (c.height / b.height)))];
+  };
+  c.onpointerdown = e => {
+    if (!window._cropSt.img) return;
+    const [x, y] = pt(e);
+    window._cropSt.dragging = true; window._cropSt.sx = x; window._cropSt.sy = y;
+    c.setPointerCapture?.(e.pointerId);
+  };
+  c.onpointermove = e => {
+    const st = window._cropSt;
+    if (!st.dragging) return;
+    const [cx, cy] = pt(e);
+    let x = Math.min(st.sx, cx), y = Math.min(st.sy, cy), w = Math.abs(cx - st.sx), h = Math.abs(cy - st.sy);
+    if (st.ratio > 0) h = w / st.ratio;
+    st.rect = { x, y, w: Math.min(w, c.width - x), h: Math.min(h, c.height - y) };
+    drawCropOverlay();
+  };
+  c.onpointerup = () => { if (window._cropSt) window._cropSt.dragging = false; };
+}
+
+/* --- H. IMAGE TO TEXT (OCR - Bangla & English) --- */
+function openOcrTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-file-waveform" style="color:#4338ca;"></i> Image to Text (OCR - Bangla &amp; English)',
+    'ছবি বা ডকুমেন্ট থেকে বাংলা ও ইংরেজি লেখা স্বয়ংক্রিয়ভাবে কপিযোগ্য টেক্সটে রূপান্তর করুন',
+    `<div class="mtp-drop-zone" onclick="document.getElementById('ocr_in').click()">
+      <i class="fa-solid fa-file-image" style="font-size:32px;color:#4338ca;"></i>
+      <p id="ocr_fileLbl" style="margin:6px 0 0;font-weight:700;">Select Image for Text Extraction</p>
+      <input type="file" id="ocr_in" accept="image/*" style="display:none;" onchange="loadOcrImg(this.files[0])">
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap;">
+      <select id="ocr_lang" class="light-select" style="flex:1;min-width:180px;">
+        <option value="eng">English (Fast)</option>
+        <option value="ben">বাংলা (Bengali)</option>
+        <option value="ben+eng" selected>Bangla + English (বাংলা ও ইংরেজি)</option>
+      </select>
+      <button type="button" class="btn-primary-ui" onclick="runOcrExtract()"><i class="fa-solid fa-wand-magic-sparkles"></i> Start Extraction</button>
+    </div>
+    <div id="ocr_progWrap" style="display:none;margin-bottom:10px;">
+      <div style="height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;"><div id="ocr_progBar" style="height:100%;width:0%;background:linear-gradient(90deg,#4f46e5,#10b981);transition:width 0.2s;"></div></div>
+      <div id="ocr_status" style="font-size:12px;font-weight:700;color:#4f46e5;margin-top:4px;text-align:center;">Initializing OCR...</div>
+    </div>
+    <div class="mtp-grid-2">
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center;min-height:180px;display:flex;align-items:center;justify-content:center;">
+        <img id="ocr_preview" style="max-width:100%;max-height:220px;display:none;border-radius:8px;">
+        <span id="ocr_empty" style="font-size:12px;color:#94a3b8;">Image preview</span>
+      </div>
+      <div>
+        <textarea id="ocr_out" class="light-textarea" rows="9" placeholder="Extracted text will appear here..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button type="button" class="btn-success-ui" style="flex:1;" onclick="navigator.clipboard.writeText(document.getElementById('ocr_out').value);showToast('Text Copied ✓');">Copy Text</button>
+          <button type="button" class="btn-dark-ui" onclick="downloadBlob(new Blob([document.getElementById('ocr_out').value],{type:'text/plain'}),'OCR-Text.txt')">Save .TXT</button>
+        </div>
+      </div>
+    </div>`,
+    '820px'
+  );
+  window._ocrFile = null;
+}
+function loadOcrImg(file) {
+  if (!file) return;
+  window._ocrFile = file;
+  document.getElementById('ocr_fileLbl').textContent = file.name + ' ✓';
+  const prev = document.getElementById('ocr_preview');
+  prev.src = URL.createObjectURL(file); prev.style.display = 'block';
+  document.getElementById('ocr_empty').style.display = 'none';
+}
+async function runOcrExtract() {
+  if (!window._ocrFile) { showToast('Upload an image first'); return; }
+  if (!window.Tesseract) { showToast('OCR engine still loading, wait 2s and retry'); return; }
+  const lang = document.getElementById('ocr_lang').value;
+  const wrap = document.getElementById('ocr_progWrap'), bar = document.getElementById('ocr_progBar'), st = document.getElementById('ocr_status');
+  wrap.style.display = 'block'; bar.style.width = '5%'; st.textContent = 'Loading language model...';
+  try {
+    const res = await Tesseract.recognize(window._ocrFile, lang, {
+      logger: m => {
+        if (m.status) st.textContent = `${m.status} (${Math.round((m.progress || 0) * 100)}%)`;
+        if (typeof m.progress === 'number') bar.style.width = Math.max(5, Math.round(m.progress * 100)) + '%';
+      }
+    });
+    document.getElementById('ocr_out').value = (res.data.text || '').trim();
+    st.textContent = 'Extraction Complete ✓';
+    showToast('OCR Complete ✓');
+  } catch (e) {
+    st.textContent = 'OCR Failed: ' + (e.message || 'Check internet for language pack');
+  }
+}
+
+/* --- I. SCREEN RECORDER --- */
+function openScreenRecorderTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-video" style="color:#dc2626;"></i> Screen Recorder (Client-Side)',
+    'অডিওসহ কম্পিউটার বা ব্রাউজার ট্যাব রেকর্ড করে সরাসরি WebM ভিডিও ডাউনলোড করুন',
+    `<div class="mtp-grid-3" style="background:#f8fafc;padding:12px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:12px;">
+      <div><label class="mtp-lbl">Audio Source</label><select id="rec_audio" class="light-select"><option value="none">No Audio</option><option value="mic">Microphone</option><option value="system" selected>System / Tab Audio</option></select></div>
+      <div><label class="mtp-lbl">Frame Rate</label><select id="rec_fps" class="light-select"><option value="30" selected>30 FPS</option><option value="60">60 FPS</option></select></div>
+      <div><label class="mtp-lbl">Timer</label><div id="rec_timer" style="font-family:'Fira Code',monospace;font-size:20px;font-weight:900;color:#dc2626;padding-top:4px;">00:00</div></div>
+    </div>
+    <div style="background:#0f172a;border-radius:14px;padding:12px;text-align:center;margin-bottom:12px;">
+      <video id="rec_video" controls muted playsinline style="width:100%;max-height:300px;border-radius:8px;background:#000;"></video>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button type="button" id="rec_startBtn" class="btn-danger-ui" onclick="startScreenRec()"><i class="fa-solid fa-circle"></i> Start Recording</button>
+      <button type="button" id="rec_pauseBtn" class="btn-dark-ui" onclick="togglePauseRec()" disabled>Pause</button>
+      <button type="button" id="rec_stopBtn" class="btn-primary-ui" onclick="stopScreenRec()" disabled><i class="fa-solid fa-stop"></i> Stop</button>
+      <a id="rec_dlBtn" class="btn-success-ui" style="display:none;"><i class="fa-solid fa-download"></i> Download Video</a>
+    </div>`,
+    '720px'
+  );
+  window._recState = { mediaRecorder: null, stream: null, micStream: null, audioCtx: null, timer: null, chunks: [], sec: 0 };
+}
+async function startScreenRec() {
+  if (!navigator.mediaDevices?.getDisplayMedia) { showToast('Screen recording not supported in this browser'); return; }
+  const st = window._recState;
+  const audioMode = document.getElementById('rec_audio').value;
+  const fps = parseInt(document.getElementById('rec_fps').value, 10) || 30;
+  try {
+    const disp = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: fps }, audio: audioMode === 'system' });
+    let combined = disp;
+    if (audioMode === 'mic') {
+      try {
+        st.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        combined = new MediaStream([...disp.getVideoTracks(), ...st.micStream.getAudioTracks()]);
+      } catch { showToast('Microphone denied, recording video only'); }
+    }
+    st.stream = combined; st.chunks = []; st.sec = 0;
+    const vid = document.getElementById('rec_video');
+    vid.srcObject = disp; vid.muted = true; vid.play().catch(() => {});
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+    st.mediaRecorder = new MediaRecorder(combined, { mimeType: mime });
+    st.mediaRecorder.ondataavailable = e => { if (e.data.size > 0) st.chunks.push(e.data); };
+    st.mediaRecorder.onstop = () => {
+      clearInterval(st.timer);
+      const blob = new Blob(st.chunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      vid.srcObject = null; vid.src = url; vid.muted = false;
+      const dl = document.getElementById('rec_dlBtn');
+      if (dl) { dl.href = url; dl.download = `ScreenRec-${Date.now()}.webm`; dl.style.display = 'inline-flex'; }
+      document.getElementById('rec_startBtn').disabled = false;
+      document.getElementById('rec_pauseBtn').disabled = true;
+      document.getElementById('rec_stopBtn').disabled = true;
+      showToast('Recording Saved Ready ✓');
+    };
+    disp.getVideoTracks()[0].onended = () => stopScreenRec();
+    st.mediaRecorder.start(400);
+    st.timer = setInterval(() => {
+      if (st.mediaRecorder?.state === 'recording') {
+        st.sec++;
+        const el = document.getElementById('rec_timer');
+        if (el) el.textContent = `${String(Math.floor(st.sec/60)).padStart(2,'0')}:${String(st.sec%60).padStart(2,'0')}`;
+      }
+    }, 1000);
+    document.getElementById('rec_startBtn').disabled = true;
+    document.getElementById('rec_pauseBtn').disabled = false;
+    document.getElementById('rec_stopBtn').disabled = false;
+    document.getElementById('rec_dlBtn').style.display = 'none';
+  } catch { showToast('Screen capture cancelled'); }
+}
+function togglePauseRec() {
+  const mr = window._recState?.mediaRecorder, btn = document.getElementById('rec_pauseBtn');
+  if (!mr) return;
+  if (mr.state === 'recording') { mr.pause(); btn.textContent = 'Resume'; }
+  else if (mr.state === 'paused') { mr.resume(); btn.textContent = 'Pause'; }
+}
+function stopScreenRec() {
+  const st = window._recState;
+  if (!st) return;
+  clearInterval(st.timer);
+  if (st.mediaRecorder && st.mediaRecorder.state !== 'inactive') st.mediaRecorder.stop();
+  st.stream?.getTracks().forEach(t => t.stop());
+  st.micStream?.getTracks().forEach(t => t.stop());
+}
+
+/* --- J. ONLINE EXCEL EDITOR (Formulas, Import XLSX/CSV, Export XLSX/CSV) --- */
+function openExcelTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-file-excel" style="color:#15803d;"></i> Online Excel &amp; Spreadsheet Editor',
+    'সেল এডিট, ফর্মুলা (=SUM, =AVG, =MIN, =MAX, =COUNT), এবং CSV / Excel ফাইল ইম্পোর্ট ও এক্সপোর্ট করুন',
+    `<div class="mtp-toolbar" style="margin-bottom:10px;">
+      <button type="button" class="mtp-tool-btn" onclick="xlAddRow()">+ Row</button>
+      <button type="button" class="mtp-tool-btn" onclick="xlAddCol()">+ Col</button>
+      <button type="button" class="mtp-tool-btn" onclick="xlDelRow()">- Row</button>
+      <button type="button" class="mtp-tool-btn" onclick="document.getElementById('xl_importIn').click()"><i class="fa-solid fa-file-import"></i> Import CSV/XLSX</button>
+      <input type="file" id="xl_importIn" accept=".csv,.xlsx,.xls" style="display:none;" onchange="xlImportFile(this.files[0])">
+      <button type="button" class="btn-success-ui" style="padding:6px 12px;font-size:12px;" onclick="xlExportXlsx()"><i class="fa-solid fa-download"></i> Export Excel</button>
+      <button type="button" class="btn-primary-ui" style="padding:6px 12px;font-size:12px;" onclick="xlExportCsv()">Export CSV</button>
+      <button type="button" class="btn-danger-ui" style="padding:6px 12px;font-size:12px;" onclick="xlResetGrid()">Clear</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+      <span id="xl_activeCell" style="background:#eef2ff;color:#4f46e5;font-weight:800;padding:6px 10px;border-radius:8px;font-size:12px;min-width:44px;text-align:center;">A1</span>
+      <input type="text" id="xl_formulaBar" class="light-input" placeholder="Value or formula e.g. =SUM(B2:B4)" onchange="xlApplyFormulaBar(this.value)">
+    </div>
+    <div id="xl_gridWrap" style="max-height:360px;overflow:auto;border:1px solid #cbd5e1;border-radius:12px;background:#fff;"></div>
+    <div id="xl_statsBar" style="margin-top:8px;font-size:12px;font-weight:700;color:#15803d;"></div>`,
+    '960px'
+  );
+  window._xlData = [
+    ['Item', 'Qty', 'Price', 'Total', 'Note'],
+    ['Passport Photo', '8', '50', '=B2*C2', 'Glossy'],
+    ['NID Print A4', '2', '20', '=B3*C3', 'Laminated'],
+    ['CV Print', '3', '15', '=B4*C4', 'Color'],
+    ['Grand Total', '', '', '=SUM(D2:D4)', '']
+  ];
+  while (window._xlData.length < 10) window._xlData.push(new Array(5).fill(''));
+  window._xlSel = { r: 0, c: 0 };
+  renderXlGrid();
+}
+function xlColName(c) { let s = ''; c++; while (c > 0) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - m) / 26); } return s; }
+function xlParseRef(ref) {
+  const m = ref.toUpperCase().match(/^([A-Z]+)(\d+)$/);
+  if (!m) return null;
+  let c = 0; for (const ch of m[1]) c = c * 26 + (ch.charCodeAt(0) - 64);
+  return { r: parseInt(m[2], 10) - 1, c: c - 1 };
+}
+function xlEvalCell(r, c, visited = new Set()) {
+  const key = `${r},${c}`;
+  if (visited.has(key)) return '#REF!';
+  const raw = String(window._xlData[r]?.[c] ?? '');
+  if (!raw.startsWith('=')) return raw;
+  visited.add(key);
+  let expr = raw.slice(1).trim();
+  const rangeVal = (fn, rng) => {
+    const [a, b] = rng.split(':').map(xlParseRef);
+    if (!a || !b) return 0;
+    const vals = [];
+    for (let rr = Math.min(a.r, b.r); rr <= Math.max(a.r, b.r); rr++) {
+      for (let cc = Math.min(a.c, b.c); cc <= Math.max(a.c, b.c); cc++) {
+        const n = parseFloat(xlEvalCell(rr, cc, new Set(visited)));
+        if (!isNaN(n)) vals.push(n);
+      }
+    }
+    if (!vals.length) return 0;
+    if (fn === 'SUM') return vals.reduce((x, y) => x + y, 0);
+    if (fn === 'AVG' || fn === 'AVERAGE') return vals.reduce((x, y) => x + y, 0) / vals.length;
+    if (fn === 'MIN') return Math.min(...vals);
+    if (fn === 'MAX') return Math.max(...vals);
+    if (fn === 'COUNT') return vals.length;
+    return 0;
+  };
+  expr = expr.replace(/\b(SUM|AVERAGE|AVG|MIN|MAX|COUNT)\s*\(\s*([A-Z]+\d+:[A-Z]+\d+)\s*\)/gi, (_, fn, rng) => rangeVal(fn.toUpperCase(), rng));
+  expr = expr.replace(/\b([A-Z]+\d+)\b/gi, (_, ref) => {
+    const p = xlParseRef(ref);
+    if (!p) return 0;
+    const n = parseFloat(xlEvalCell(p.r, p.c, new Set(visited)));
+    return isNaN(n) ? 0 : n;
+  });
+  if (!/^[0-9+\-*/().\s]+$/.test(expr)) return '#ERR';
+  try {
+    const val = Function(`"use strict";return (${expr})`)();
+    return Number.isFinite(val) ? (Number.isInteger(val) ? String(val) : val.toFixed(2)) : '#ERR';
+  } catch { return '#ERR'; }
+}
+function renderXlGrid() {
+  const wrap = document.getElementById('xl_gridWrap');
+  if (!wrap) return;
+  const rows = window._xlData.length, cols = window._xlData[0]?.length || 5;
+  let th = '<tr><th style="width:36px;">#</th>';
+  for (let c = 0; c < cols; c++) th += `<th>${xlColName(c)}</th>`;
+  th += '</tr>';
+  let tb = '', numSum = 0, numCnt = 0;
+  for (let r = 0; r < rows; r++) {
+    tb += `<tr><td style="background:#f8fafc;font-weight:800;text-align:center;color:#64748b;">${r + 1}</td>`;
+    for (let c = 0; c < cols; c++) {
+      const disp = xlEvalCell(r, c);
+      const raw = window._xlData[r][c] ?? '';
+      const n = parseFloat(disp);
+      if (!isNaN(n) && disp !== '') { numSum += n; numCnt++; }
+      tb += `<td style="padding:0;"><input type="text" value="${escHtml(disp)}" data-r="${r}" data-c="${c}" onfocus="xlFocusCell(${r},${c},this)" onchange="xlCommitCell(${r},${c},this.value)" style="width:100%;min-width:95px;border:none;padding:6px 8px;font-size:12.5px;background:${r===0?'#f8fafc':'#fff'};font-weight:${r===0?'700':'400'};" title="${escHtml(raw)}"></td>`;
+    }
+    tb += '</tr>';
+  }
+  wrap.innerHTML = `<table class="mtp-table"><thead>${th}</thead><tbody>${tb}</tbody></table>`;
+  document.getElementById('xl_statsBar').textContent = `Rows: ${rows} | Cols: ${cols} | Numeric Cells: ${numCnt} | Sheet Sum: ${numSum.toFixed(2)}`;
+}
+function xlFocusCell(r, c, inp) {
+  window._xlSel = { r, c };
+  document.getElementById('xl_activeCell').textContent = xlColName(c) + (r + 1);
+  const raw = window._xlData[r][c] ?? '';
+  document.getElementById('xl_formulaBar').value = raw;
+  if (raw.startsWith('=')) inp.value = raw;
+}
+function xlCommitCell(r, c, val) {
+  window._xlData[r][c] = val;
+  renderXlGrid();
+}
+function xlApplyFormulaBar(val) {
+  const { r, c } = window._xlSel || { r: 0, c: 0 };
+  window._xlData[r][c] = val;
+  renderXlGrid();
+}
+function xlAddRow() { window._xlData.push(new Array(window._xlData[0].length).fill('')); renderXlGrid(); }
+function xlAddCol() { window._xlData.forEach(r => r.push('')); renderXlGrid(); }
+function xlDelRow() { if (window._xlData.length > 1) { window._xlData.pop(); renderXlGrid(); } }
+function xlResetGrid() { window._xlData = Array.from({ length: 10 }, () => new Array(5).fill('')); renderXlGrid(); }
+function xlEvaluatedAoa() { return window._xlData.map((row, r) => row.map((_, c) => xlEvalCell(r, c))); }
+function xlExportCsv() {
+  const csv = xlEvaluatedAoa().map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  downloadBlob(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }), 'MultiToolPro-Sheet.csv');
+  showToast('CSV Exported ✓');
+}
+function xlExportXlsx() {
+  const aoa = xlEvaluatedAoa();
+  if (window.XLSX) {
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    XLSX.writeFile(wb, 'MultiToolPro-Sheet.xlsx');
+    showToast('Excel (.xlsx) Exported ✓');
+  } else {
+    const rows = aoa.map(r => '<tr>' + r.map(v => `<td>${escHtml(v)}</td>`).join('') + '</tr>').join('');
+    downloadBlob(new Blob([`<html><head><meta charset="UTF-8"></head><body><table>${rows}</table></body></html>`], { type: 'application/vnd.ms-excel' }), 'MultiToolPro-Sheet.xls');
+    showToast('Excel (.xls) Exported ✓');
+  }
+}
+async function xlImportFile(file) {
+  if (!file) return;
+  if (file.name.endsWith('.csv')) {
+    const txt = await file.text();
+    window._xlData = txt.split(/\r?\n/).filter(Boolean).map(l => l.split(',').map(x => x.replace(/^"|"$/g, '').trim()));
+    renderXlGrid(); showToast('CSV Imported ✓');
+  } else if (window.XLSX) {
+    const wb = XLSX.read(await file.arrayBuffer());
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    window._xlData = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }).map(r => r.map(String));
+    renderXlGrid(); showToast('Excel Imported ✓');
+  } else showToast('XLSX library loading, use CSV or retry');
+}
+
+/* --- K. INVOICE MAKER, QUOTATION MAKER & CASH MEMO MAKER --- */
+function openInvoiceMakerTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-file-invoice" style="color:#059669;"></i> Professional Invoice Maker (A4)',
+    'কোম্পানির লোগো, ক্লায়েন্টের তথ্য ও আইটেম যুক্ত করে প্রিন্ট-রেডি A4 ইনভয়েস তৈরি করুন',
+    `<div class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <span class="mtp-sec-title">১. কোম্পানি / প্রেরকের তথ্য</span>
+        <div class="mtp-grid-2">
+          <input type="text" id="inv_coName" value="Digital Studio & Print" placeholder="Company Name" oninput="renderInvPaper()" class="light-input">
+          <input type="text" id="inv_coContact" value="+880 1800-000000" placeholder="Phone / Email" oninput="renderInvPaper()" class="light-input">
+        </div>
+        <input type="text" id="inv_coAddr" value="Dhaka, Bangladesh" placeholder="Company Address" oninput="renderInvPaper()" class="light-input">
+        <div><label class="mtp-lbl">Company Logo (Optional)</label><input type="file" accept="image/*" class="light-input" onchange="readImgFile(this.files[0],(_,u)=>{window._invLogo=u;renderInvPaper();})"></div>
+        <div class="mtp-sec"><span class="mtp-sec-title">২. ক্লায়েন্ট ও ইনভয়েস তথ্য</span>
+          <div class="mtp-grid-2">
+            <input type="text" id="inv_clName" placeholder="Client Name" oninput="renderInvPaper()" class="light-input">
+            <input type="text" id="inv_clPhone" placeholder="Client Phone / Email" oninput="renderInvPaper()" class="light-input">
+          </div>
+          <input type="text" id="inv_clAddr" placeholder="Client Address" oninput="renderInvPaper()" class="light-input" style="margin-top:6px;">
+          <div class="mtp-grid-3" style="margin-top:6px;">
+            <input type="text" id="inv_num" value="#INV-1001" oninput="renderInvPaper()" class="light-input" title="Invoice No">
+            <input type="date" id="inv_date" value="${new Date().toISOString().slice(0,10)}" oninput="renderInvPaper()" class="light-input">
+            <select id="inv_cur" onchange="renderInvPaper()" class="light-select"><option value="৳">BDT (৳)</option><option value="$">USD ($)</option><option value="€">EUR (€)</option></select>
+          </div>
+        </div>
+        <div class="mtp-sec"><span class="mtp-sec-title">৩. পণ্যের তালিকা (Line Items)</span>
+          <div id="inv_itemsBox"></div>
+          <button type="button" class="mtp-tool-btn" onclick="window._invItems.push({desc:'New Item',qty:1,price:100});renderInvRows();renderInvPaper();">+ Add Item</button>
+          <div class="mtp-grid-2" style="margin-top:8px;">
+            <div><label class="mtp-lbl">Tax (%)</label><input type="number" id="inv_tax" value="0" min="0" oninput="renderInvPaper()" class="light-input"></div>
+            <div><label class="mtp-lbl">Discount</label><input type="number" id="inv_disc" value="0" min="0" oninput="renderInvPaper()" class="light-input"></div>
+          </div>
+          <input type="text" id="inv_note" value="Thank you for your business!" placeholder="Notes / Terms" oninput="renderInvPaper()" class="light-input" style="margin-top:6px;">
+        </div>
+        <button type="button" class="btn-success-ui" onclick="printHtmlSheet('Invoice',document.getElementById('inv_paper').innerHTML)"><i class="fa-solid fa-print"></i> Print / Save A4 PDF</button>
+      </div>
+      <div class="mtp-stage"><div class="mtp-stage-tag">A4 INVOICE PREVIEW (PRINT READY)</div><div class="mtp-paper" id="inv_paper"></div></div>
+    </div>`,
+    '1120px'
+  );
+  window._invLogo = '';
+  window._invItems = [{ desc: 'Design & Printing Service', qty: 2, price: 500 }, { desc: 'Lamination & Binding', qty: 5, price: 60 }];
+  renderInvRows();
+  renderInvPaper();
+}
+function renderInvRows() {
+  const box = document.getElementById('inv_itemsBox');
+  if (!box) return;
+  box.innerHTML = window._invItems.map((it, i) => `<div class="mtp-dyn-row" style="grid-template-columns:2fr 0.7fr 0.9fr auto;">
+    <input type="text" value="${escHtml(it.desc)}" oninput="window._invItems[${i}].desc=this.value;renderInvPaper();" class="light-input" placeholder="Description">
+    <input type="number" value="${it.qty}" min="1" oninput="window._invItems[${i}].qty=parseFloat(this.value)||0;renderInvPaper();" class="light-input">
+    <input type="number" value="${it.price}" min="0" oninput="window._invItems[${i}].price=parseFloat(this.value)||0;renderInvPaper();" class="light-input">
+    <button type="button" class="btn-danger-ui" style="padding:6px 10px;" onclick="window._invItems.splice(${i},1);renderInvRows();renderInvPaper();">&times;</button>
+  </div>`).join('');
+}
+function renderInvPaper() {
+  const p = document.getElementById('inv_paper');
+  if (!p) return;
+  const cur = document.getElementById('inv_cur')?.value || '৳';
+  const sub = window._invItems.reduce((s, x) => s + (x.qty * x.price), 0);
+  const taxP = parseFloat(document.getElementById('inv_tax')?.value || '0') || 0;
+  const disc = parseFloat(document.getElementById('inv_disc')?.value || '0') || 0;
+  const taxAmt = sub * (taxP / 100), total = Math.max(0, sub + taxAmt - disc);
+  const logoHtml = window._invLogo ? `<img src="${window._invLogo}" style="max-height:54px;max-width:140px;object-fit:contain;margin-bottom:6px;">` : '';
+  p.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #059669;padding-bottom:14px;margin-bottom:16px;">
+    <div>${logoHtml}<h2 style="margin:0;color:#059669;font-size:20px;">${escHtml(document.getElementById('inv_coName')?.value||'Company')}</h2><div style="font-size:12px;color:#475569;">${escHtml(document.getElementById('inv_coAddr')?.value)}<br>${escHtml(document.getElementById('inv_coContact')?.value)}</div></div>
+    <div style="text-align:right;"><h1 style="margin:0;font-size:24px;color:#111827;letter-spacing:1px;">INVOICE</h1><div style="font-size:12.5px;margin-top:4px;"><strong>No:</strong> ${escHtml(document.getElementById('inv_num')?.value)}<br><strong>Date:</strong> ${escHtml(document.getElementById('inv_date')?.value)}</div></div>
+  </div>
+  <div style="background:#f8fafc;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:12.5px;"><strong>Bill To:</strong> ${escHtml(document.getElementById('inv_clName')?.value||'Customer Name')} | ${escHtml(document.getElementById('inv_clPhone')?.value||'')}<br>${escHtml(document.getElementById('inv_clAddr')?.value||'')}</div>
+  <table class="mtp-table"><thead><tr><th>#</th><th>Description</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Price</th><th style="text-align:right;">Amount</th></tr></thead><tbody>
+    ${window._invItems.map((it,i)=>`<tr><td>${i+1}</td><td>${escHtml(it.desc)}</td><td style="text-align:center;">${it.qty}</td><td style="text-align:right;">${cur}${it.price.toFixed(2)}</td><td style="text-align:right;font-weight:700;">${cur}${(it.qty*it.price).toFixed(2)}</td></tr>`).join('')}
+  </tbody></table>
+  <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+    <div style="width:240px;font-size:13px;">
+      <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Subtotal:</span><b>${cur}${sub.toFixed(2)}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Tax (${taxP}%):</span><b>${cur}${taxAmt.toFixed(2)}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Discount:</span><b>-${cur}${disc.toFixed(2)}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:2px solid #059669;font-size:16px;color:#059669;"><strong>Grand Total:</strong><strong>${cur}${total.toFixed(2)}</strong></div>
+    </div>
+  </div>
+  <div style="margin-top:26px;font-size:12px;color:#475569;border-top:1px dashed #cbd5e1;padding-top:10px;display:flex;justify-content:space-between;align-items:flex-end;">
+    <span>${escHtml(document.getElementById('inv_note')?.value)}</span>
+    <span style="border-top:1px solid #334155;padding-top:4px;min-width:140px;text-align:center;">Authorized Signature</span>
+  </div>`;
+}
+
+function openQuotationMakerTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-file-invoice-dollar" style="color:#1e3a8a;"></i> Business Quotation Maker (A4)',
+    'প্রাইস কোটেশন, পেমেন্ট টার্মস ও প্রোডাক্ট লিস্টসহ প্রফেশনাল A4 PDF তৈরি করুন',
+    `<div class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <span class="mtp-sec-title">১. কোম্পানি ও লোগো</span>
+        <div class="mtp-grid-2">
+          <input type="text" id="qt_coName" value="Tech &amp; Print Enterprise" oninput="renderQtPaper()" class="light-input" placeholder="Company Name">
+          <input type="text" id="qt_coPhone" value="Mob: 01800-000000" oninput="renderQtPaper()" class="light-input" placeholder="Contacts">
+        </div>
+        <input type="text" id="qt_coAddr" value="Comilla, Chittagong, Bangladesh" oninput="renderQtPaper()" class="light-input">
+        <input type="file" accept="image/*" class="light-input" onchange="readImgFile(this.files[0],(_,u)=>{window._qtLogo=u;renderQtPaper();})">
+        <div class="mtp-sec"><span class="mtp-sec-title">২. ক্লায়েন্ট ও কোটেশন ডিটেইলস</span>
+          <div class="mtp-grid-2">
+            <input type="text" id="qt_clName" placeholder="Billing Name (Client)" oninput="renderQtPaper()" class="light-input">
+            <input type="text" id="qt_clPhone" placeholder="Customer Mobile" oninput="renderQtPaper()" class="light-input">
+          </div>
+          <input type="text" id="qt_clAddr" placeholder="Client Location" oninput="renderQtPaper()" class="light-input" style="margin-top:6px;">
+          <div class="mtp-grid-3" style="margin-top:6px;">
+            <input type="text" id="qt_num" value="QT-2026-01" oninput="renderQtPaper()" class="light-input">
+            <input type="date" id="qt_date" value="${new Date().toISOString().slice(0,10)}" oninput="renderQtPaper()" class="light-input">
+            <input type="text" id="qt_valid" value="15 Days" placeholder="Validity" oninput="renderQtPaper()" class="light-input">
+          </div>
+          <div class="mtp-grid-3" style="margin-top:6px;">
+            <input type="text" id="qt_term" value="Cash / Bank" placeholder="Payment Method" oninput="renderQtPaper()" class="light-input">
+            <input type="text" id="qt_sales" value="Admin" placeholder="Salesperson" oninput="renderQtPaper()" class="light-input">
+            <select id="qt_cur" onchange="renderQtPaper()" class="light-select"><option value="৳">৳ BDT</option><option value="$">$ USD</option></select>
+          </div>
+        </div>
+        <div class="mtp-sec"><span class="mtp-sec-title">৩. আইটেম লিস্ট</span>
+          <div id="qt_itemsBox"></div>
+          <button type="button" class="mtp-tool-btn" onclick="window._qtItems.push({desc:'Product / Service',qty:1,price:250});renderQtRows();renderQtPaper();">+ Add Row</button>
+          <textarea id="qt_terms" rows="2" class="light-textarea" style="margin-top:8px;" oninput="renderQtPaper()">1. Prices valid for 15 days. 2. 50% advance with work order.</textarea>
+        </div>
+        <button type="button" class="btn-primary-ui" onclick="printHtmlSheet('Quotation',document.getElementById('qt_paper').innerHTML)"><i class="fa-solid fa-print"></i> Print / Save Quotation PDF</button>
+      </div>
+      <div class="mtp-stage"><div class="mtp-stage-tag">A4 QUOTATION PREVIEW</div><div class="mtp-paper" id="qt_paper"></div></div>
+    </div>`,
+    '1120px'
+  );
+  window._qtLogo = '';
+  window._qtItems = [{ desc: 'Office Stationery Supply Package', qty: 10, price: 450 }];
+  renderQtRows();
+  renderQtPaper();
+}
+function renderQtRows() {
+  const box = document.getElementById('qt_itemsBox');
+  if (!box) return;
+  box.innerHTML = window._qtItems.map((it, i) => `<div class="mtp-dyn-row" style="grid-template-columns:2fr 0.7fr 0.9fr auto;">
+    <input type="text" value="${escHtml(it.desc)}" oninput="window._qtItems[${i}].desc=this.value;renderQtPaper();" class="light-input">
+    <input type="number" value="${it.qty}" min="1" oninput="window._qtItems[${i}].qty=parseFloat(this.value)||0;renderQtPaper();" class="light-input">
+    <input type="number" value="${it.price}" min="0" oninput="window._qtItems[${i}].price=parseFloat(this.value)||0;renderQtPaper();" class="light-input">
+    <button type="button" class="btn-danger-ui" style="padding:6px 10px;" onclick="window._qtItems.splice(${i},1);renderQtRows();renderQtPaper();">&times;</button>
+  </div>`).join('');
+}
+function renderQtPaper() {
+  const p = document.getElementById('qt_paper');
+  if (!p) return;
+  const cur = document.getElementById('qt_cur')?.value || '৳';
+  const total = window._qtItems.reduce((s, x) => s + (x.qty * x.price), 0);
+  const logo = window._qtLogo ? `<img src="${window._qtLogo}" style="max-height:52px;margin-bottom:4px;">` : '';
+  p.innerHTML = `<div style="display:flex;justify-content:space-between;border-bottom:3px solid #1e3a8a;padding-bottom:12px;margin-bottom:14px;">
+    <div>${logo}<h2 style="margin:0;color:#1e3a8a;font-size:20px;">${escHtml(document.getElementById('qt_coName')?.value)}</h2><div style="font-size:12px;color:#475569;">${escHtml(document.getElementById('qt_coAddr')?.value)} | ${escHtml(document.getElementById('qt_coPhone')?.value)}</div></div>
+    <div style="text-align:right;"><h1 style="margin:0;color:#1e3a8a;font-size:22px;">QUOTATION</h1><div style="font-size:12px;">Ref: <b>${escHtml(document.getElementById('qt_num')?.value)}</b><br>Date: ${escHtml(document.getElementById('qt_date')?.value)}<br>Validity: ${escHtml(document.getElementById('qt_valid')?.value)}</div></div>
+  </div>
+  <div class="mtp-grid-2" style="background:#f8fafc;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:12px;">
+    <div><strong>Quoted To:</strong> ${escHtml(document.getElementById('qt_clName')?.value||'Client Name')}<br>${escHtml(document.getElementById('qt_clAddr')?.value||'')}<br>${escHtml(document.getElementById('qt_clPhone')?.value||'')}</div>
+    <div style="text-align:right;"><strong>Payment:</strong> ${escHtml(document.getElementById('qt_term')?.value)}<br><strong>Salesperson:</strong> ${escHtml(document.getElementById('qt_sales')?.value)}</div>
+  </div>
+  <table class="mtp-table"><thead><tr><th>SL</th><th>Item Description</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Unit Price</th><th style="text-align:right;">Total</th></tr></thead><tbody>
+    ${window._qtItems.map((it,i)=>`<tr><td>${i+1}</td><td>${escHtml(it.desc)}</td><td style="text-align:center;">${it.qty}</td><td style="text-align:right;">${cur}${it.price.toFixed(2)}</td><td style="text-align:right;font-weight:700;">${cur}${(it.qty*it.price).toFixed(2)}</td></tr>`).join('')}
+  </tbody></table>
+  <div style="text-align:right;font-size:17px;font-weight:900;color:#1e3a8a;margin-top:12px;">Total Quoted Amount: ${cur}${total.toFixed(2)}</div>
+  <div style="margin-top:18px;font-size:12px;background:#f8fafc;padding:10px;border-radius:8px;"><strong>Terms &amp; Conditions:</strong><br>${escHtml(document.getElementById('qt_terms')?.value).replace(/\n/g,'<br>')}</div>
+  <div style="margin-top:36px;display:flex;justify-content:space-between;font-size:12px;"><span style="border-top:1px solid #334155;padding-top:4px;">Client Acceptance</span><span style="border-top:1px solid #334155;padding-top:4px;">Prepared By (${escHtml(document.getElementById('qt_sales')?.value)})</span></div>`;
+}
+
+function openCashMemoTool() {
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('mtp_memo_shop') || '{}'); } catch { return {}; } })();
+  openUniversalModal(
+    '<i class="fa-solid fa-receipt" style="color:#0d9488;"></i> Cash Memo / Receipt Maker',
+    'দোকানের ক্যাশ মেমো তৈরি করুন — মোট টাকা ও বাকি অটোমেটিক হিসাব হবে',
+    `<div class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <div class="mtp-grid-2">
+          <select id="memo_lang" onchange="renderMemoPaper()" class="light-select"><option value="bn">বাংলা মেমো</option><option value="en">English Memo</option></select>
+          <select id="memo_size" onchange="renderMemoPaper()" class="light-select"><option value="A5">A5 Receipt</option><option value="A4">A4 Full</option></select>
+        </div>
+        <input type="text" id="memo_shop" value="${escHtml(saved.shop||'মডার্ন কম্পিউটার এন্ড স্টুডিও')}" oninput="renderMemoPaper()" class="light-input" placeholder="Shop Name">
+        <div class="mtp-grid-2">
+          <input type="text" id="memo_mob" value="${escHtml(saved.mob||'01800-000000')}" oninput="renderMemoPaper()" class="light-input" placeholder="Mobile">
+          <input type="text" id="memo_addr" value="${escHtml(saved.addr||'মেইন রোড, ঢাকা')}" oninput="renderMemoPaper()" class="light-input" placeholder="Address">
+        </div>
+        <button type="button" class="mtp-tool-btn" onclick="localStorage.setItem('mtp_memo_shop',JSON.stringify({shop:document.getElementById('memo_shop').value,mob:document.getElementById('memo_mob').value,addr:document.getElementById('memo_addr').value}));showToast('Shop Info Saved ✓');"><i class="fa-solid fa-floppy-disk"></i> Save Shop Info</button>
+        <div class="mtp-sec"><div class="mtp-grid-3">
+          <input type="text" id="memo_no" value="CM-101" oninput="renderMemoPaper()" class="light-input" placeholder="Memo No">
+          <input type="text" id="memo_cust" placeholder="Customer Name" oninput="renderMemoPaper()" class="light-input">
+          <input type="text" id="memo_date" value="${new Date().toLocaleDateString('en-GB')}" oninput="renderMemoPaper()" class="light-input">
+        </div></div>
+        <div class="mtp-sec"><span class="mtp-sec-title">Items</span><div id="memo_itemsBox"></div>
+          <button type="button" class="mtp-tool-btn" onclick="window._memoItems.push({name:'আইটেম',qty:1,rate:50});renderMemoRows();renderMemoPaper();">+ Add Item</button>
+          <div style="margin-top:8px;"><label class="mtp-lbl">Paid / Advance (জমা)</label><input type="number" id="memo_paid" value="0" min="0" oninput="renderMemoPaper()" class="light-input"></div>
+        </div>
+        <button type="button" class="btn-success-ui" onclick="printHtmlSheet('Cash Memo',document.getElementById('memo_paper').innerHTML,'@page{size:'+(document.getElementById('memo_size').value)+';margin:10mm;}')"><i class="fa-solid fa-print"></i> Print / Save PDF</button>
+      </div>
+      <div class="mtp-stage"><div class="mtp-stage-tag">CASH MEMO PREVIEW</div><div class="mtp-paper" id="memo_paper"></div></div>
+    </div>`,
+    '1080px'
+  );
+  window._memoItems = [{ name: 'ফটোকপি ও প্রিন্ট', qty: 10, rate: 5 }, { name: 'পাসপোর্ট ছবি (৪ কপি)', qty: 1, rate: 60 }];
+  renderMemoRows();
+  renderMemoPaper();
+}
+function renderMemoRows() {
+  const box = document.getElementById('memo_itemsBox');
+  if (!box) return;
+  box.innerHTML = window._memoItems.map((it, i) => `<div class="mtp-dyn-row" style="grid-template-columns:2fr 0.7fr 0.9fr auto;">
+    <input type="text" value="${escHtml(it.name)}" oninput="window._memoItems[${i}].name=this.value;renderMemoPaper();" class="light-input">
+    <input type="number" value="${it.qty}" min="1" oninput="window._memoItems[${i}].qty=parseFloat(this.value)||0;renderMemoPaper();" class="light-input">
+    <input type="number" value="${it.rate}" min="0" oninput="window._memoItems[${i}].rate=parseFloat(this.value)||0;renderMemoPaper();" class="light-input">
+    <button type="button" class="btn-danger-ui" style="padding:6px 10px;" onclick="window._memoItems.splice(${i},1);renderMemoRows();renderMemoPaper();">&times;</button>
+  </div>`).join('');
+}
+function renderMemoPaper() {
+  const p = document.getElementById('memo_paper');
+  if (!p) return;
+  const bn = document.getElementById('memo_lang')?.value === 'bn';
+  const total = window._memoItems.reduce((s, x) => s + (x.qty * x.rate), 0);
+  const paid = parseFloat(document.getElementById('memo_paid')?.value || '0') || 0;
+  const due = Math.max(0, total - paid);
+  p.innerHTML = `<div style="text-align:center;border-bottom:2px solid #0d9488;padding-bottom:10px;margin-bottom:12px;">
+    <h2 style="margin:0;color:#0d9488;">${escHtml(document.getElementById('memo_shop')?.value)}</h2>
+    <div style="font-size:12px;color:#475569;">${escHtml(document.getElementById('memo_addr')?.value)} | ${escHtml(document.getElementById('memo_mob')?.value)}</div>
+    <span style="display:inline-block;margin-top:6px;background:#0d9488;color:#fff;padding:2px 14px;border-radius:50px;font-size:12px;font-weight:800;">${bn?'ক্যাশ মেমো':'CASH MEMO'}</span>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:10px;">
+    <span><strong>${bn?'নং':'No'}:</strong> ${escHtml(document.getElementById('memo_no')?.value)} | <strong>${bn?'নাম':'Customer'}:</strong> ${escHtml(document.getElementById('memo_cust')?.value||'---')}</span>
+    <span><strong>${bn?'তারিখ':'Date'}:</strong> ${escHtml(document.getElementById('memo_date')?.value)}</span>
+  </div>
+  <table class="mtp-table"><thead><tr><th>${bn?'ক্রঃ':'SL'}</th><th>${bn?'বিবরণ':'Description'}</th><th>${bn?'পরিমাণ':'Qty'}</th><th>${bn?'দর':'Rate'}</th><th style="text-align:right;">${bn?'টাকা':'Amount'}</th></tr></thead><tbody>
+    ${window._memoItems.map((it,i)=>`<tr><td>${i+1}</td><td>${escHtml(it.name)}</td><td>${it.qty}</td><td>${it.rate}</td><td style="text-align:right;font-weight:700;">${(it.qty*it.rate).toFixed(2)}</td></tr>`).join('')}
+  </tbody></table>
+  <div style="margin-top:12px;text-align:right;font-size:13.5px;line-height:1.8;">
+    <div>${bn?'মোট বিল':'Total'}: <b>৳ ${total.toFixed(2)}</b></div>
+    <div>${bn?'জমা':'Paid'}: <b>৳ ${paid.toFixed(2)}</b></div>
+    <div style="color:${due>0?'#dc2626':'#059669'};font-size:15px;"><b>${bn?'বাকি':'Due'}: ৳ ${due.toFixed(2)}</b></div>
+  </div>
+  <div style="margin-top:28px;display:flex;justify-content:space-between;font-size:12px;"><span style="border-top:1px solid #334155;padding-top:4px;">${bn?'ক্রেতার স্বাক্ষর':'Customer Sig'}</span><span style="border-top:1px solid #334155;padding-top:4px;">${bn?'বিক্রেতার স্বাক্ষর':'Authorized Sig'}</span></div>`;
+}
+
+/* --- L. WHATSAPP FORMATTER, DATE TO WORDS & BANGLA TO BANGLISH --- */
+function openWaFormatterTool() {
+  openUniversalModal(
+    '<i class="fa-brands fa-whatsapp" style="color:#25d366;"></i> WhatsApp Text Formatter &amp; Direct Sender',
+    'মেসেজ ফরম্যাট করুন (Bold, Italic, Strike, Code, Lists) এবং নাম্বার সেভ ছাড়াই WhatsApp-এ পাঠান',
+    `<div class="mtp-toolbar" style="margin-bottom:10px;">
+      <button type="button" class="mtp-tool-btn" onclick="waWrap('*','*')"><b>B</b> Bold</button>
+      <button type="button" class="mtp-tool-btn" onclick="waWrap('_','_')"><i>I</i> Italic</button>
+      <button type="button" class="mtp-tool-btn" onclick="waWrap('~','~')"><s>S</s> Strike</button>
+      <button type="button" class="mtp-tool-btn" onclick="waWrap('\`\`\`','\`\`\`')">Code Block</button>
+      <button type="button" class="mtp-tool-btn" onclick="waLinePrefix('- ')">• Bullet</button>
+      <button type="button" class="mtp-tool-btn" onclick="waLinePrefix('1. ')">1. Numbered</button>
+      <button type="button" class="mtp-tool-btn" onclick="waLinePrefix('> ')">❝ Quote</button>
+    </div>
+    <div class="mtp-grid-2">
+      <div><label class="mtp-lbl">Write / Paste Message</label><textarea id="wa_in" rows="8" class="light-textarea" oninput="renderWaPreview()" placeholder="Type message and select text to format...">*Welcome to MultiToolPro!*
+_Fast, Free & Client-Side Tools:_
+- ID Card Scanner
+- CV & Invoice Maker</textarea></div>
+      <div><label class="mtp-lbl">Live WhatsApp Preview</label><div id="wa_preview" style="background:#dcf8c6;border:1px solid #bbf7d0;border-radius:14px;padding:14px;min-height:194px;font-size:13.5px;line-height:1.6;color:#111827;white-space:pre-wrap;"></div></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center;">
+      <input type="text" id="wa_phone" class="light-input" style="flex:1;min-width:200px;" placeholder="Optional Phone with Country Code (e.g. +8801XXXXXXXXX)">
+      <button type="button" class="btn-primary-ui" onclick="navigator.clipboard.writeText(document.getElementById('wa_in').value);showToast('Formatted Text Copied ✓');">Copy Text</button>
+      <button type="button" class="btn-success-ui" onclick="sendWaDirect()"><i class="fa-brands fa-whatsapp"></i> Send on WhatsApp</button>
+    </div>`,
+    '780px'
+  );
+  renderWaPreview();
+}
+function waWrap(pre, post) {
+  const ta = document.getElementById('wa_in');
+  const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value;
+  const sel = v.slice(s, e) || 'text';
+  ta.value = v.slice(0, s) + pre + sel + post + v.slice(e);
+  ta.focus(); renderWaPreview();
+}
+function waLinePrefix(prefix) {
+  const ta = document.getElementById('wa_in');
+  const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value;
+  const lines = (v.slice(s, e) || v).split('\n').map((l, idx) => (prefix === '1. ' ? `${idx+1}. ` : prefix) + l).join('\n');
+  if (s !== e) ta.value = v.slice(0, s) + lines + v.slice(e); else ta.value = lines;
+  renderWaPreview();
+}
+function renderWaPreview() {
+  const raw = document.getElementById('wa_in')?.value || '';
+  let h = escHtml(raw);
+  h = h.replace(/```([\s\S]*?)```/g, '<code style="background:#fff;padding:2px 6px;border-radius:4px;display:block;">$1</code>');
+  h = h.replace(/\*([^\*\n]+)\*/g, '<strong>$1</strong>').replace(/_([^_\n]+)_/g, '<em>$1</em>').replace(/~([^~\n]+)~/g, '<s>$1</s>');
+  document.getElementById('wa_preview').innerHTML = h;
+}
+function sendWaDirect() {
+  const phone = (document.getElementById('wa_phone')?.value || '').replace(/[^\d]/g, '');
+  const txt = encodeURIComponent(document.getElementById('wa_in')?.value || '');
+  window.open(phone ? `https://wa.me/${phone}?text=${txt}` : `https://wa.me/?text=${txt}`, '_blank');
+}
+
+function openDateToWordsTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-calendar-check" style="color:#0369a1;"></i> Date to Words Converter (BN &amp; EN)',
+    'জন্ম তারিখ বা যেকোনো তারিখ বাংলা ও ইংরেজি কথায় রূপান্তর করুন',
+    `<div style="max-width:520px;margin:0 auto;">
+      <label class="mtp-lbl">Select Date</label>
+      <input type="date" id="dtw_date" value="2000-01-01" onchange="convertDateWords()" class="light-input" style="margin-bottom:12px;">
+      <div style="background:#eef2ff;padding:14px;border-radius:12px;margin-bottom:10px;">
+        <div style="font-size:11px;font-weight:800;color:#4f46e5;">ENGLISH IN WORDS</div>
+        <div id="dtw_enOut" style="font-size:16px;font-weight:800;color:#111827;margin-top:4px;"></div>
+      </div>
+      <div style="background:#ecfdf5;padding:14px;border-radius:12px;margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:800;color:#059669;">বাংলা কথায়</div>
+        <div id="dtw_bnOut" style="font-size:17px;font-weight:800;color:#111827;margin-top:4px;"></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button type="button" class="btn-primary-ui" onclick="navigator.clipboard.writeText(document.getElementById('dtw_enOut').textContent);showToast('English Copied ✓');">Copy English</button>
+        <button type="button" class="btn-success-ui" onclick="navigator.clipboard.writeText(document.getElementById('dtw_bnOut').textContent);showToast('বাংলা কপি হয়েছে ✓');">Copy বাংলা</button>
+      </div>
+    </div>`,
+    '580px'
+  );
+  convertDateWords();
+}
+function convertDateWords() {
+  const val = document.getElementById('dtw_date')?.value;
+  if (!val) return;
+  const [y, m, d] = val.split('-').map(Number);
+  const enOrd = ['','First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth','Eleventh','Twelfth','Thirteenth','Fourteenth','Fifteenth','Sixteenth','Seventeenth','Eighteenth','Nineteenth','Twentieth','Twenty-First','Twenty-Second','Twenty-Third','Twenty-Fourth','Twenty-Fifth','Twenty-Sixth','Twenty-Seventh','Twenty-Eighth','Twenty-Ninth','Thirtieth','Thirty-First'];
+  const enMon = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
+  const ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  const numEn = n => n < 20 ? ones[n] : n < 100 ? tens[Math.floor(n/10)] + (n%10 ? ' ' + ones[n%10] : '') : n < 1000 ? ones[Math.floor(n/100)] + ' Hundred' + (n%100 ? ' ' + numEn(n%100) : '') : numEn(Math.floor(n/1000)) + ' Thousand' + (n%1000 ? ' ' + numEn(n%1000) : '');
+  const bnOrd = ['','পহেলা','দোসরা','তেসরা','চৌঠা','পাঁচই','ছয়ই','সাতই','আটই','নয়ই','দশই','এগারোই','বারোই','তেরোই','চৌদ্দই','পনেরোই','ষোলোই','সতেরোই','আঠারোই','উনিশই','বিশই','একুশে','বাইশে','তেইশে','চব্বিশে','পঁচিশে','ছাব্বিশে','সাতাশে','আটাশে','উনত্রিশে','ত্রিশে','একত্রিশে'];
+  const bnMon = ['','জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  const bn0_99 = ['শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ','বিশ','একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আটাশ','উনত্রিশ','ত্রিশ','একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','উনচল্লিশ','চল্লিশ','একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','উনপঞ্চাশ','পঞ্চাশ','একান্ন','বায়ান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','উনষাট','ষাট','একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','উনসত্তর','সত্তর','একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','উনআশি','আশি','একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','আটাশি','উননব্বই','নব্বই','একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'];
+  const numBn = n => n < 100 ? bn0_99[n] : n < 1000 ? bn0_99[Math.floor(n/100)] + ' শত' + (n%100 ? ' ' + numBn(n%100) : '') : numBn(Math.floor(n/1000)) + ' হাজার' + (n%1000 ? ' ' + numBn(n%1000) : '');
+  document.getElementById('dtw_enOut').textContent = `${enOrd[d]} ${enMon[m]} ${numEn(y)}`;
+  document.getElementById('dtw_bnOut').textContent = `${bnOrd[d]} ${bnMon[m]} ${numBn(y)}`;
+}
+
+function openBanglishTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-language" style="color:#6d28d9;"></i> Bangla to Banglish Transliteration',
+    'যেকোনো বাংলা ইউনিকোড লেখা মুহূর্তেই সঠিক ইংরেজি/বাংলিশ উচ্চারণে রূপান্তর করুন',
+    `<div class="mtp-grid-2">
+      <div><label class="mtp-lbl">বাংলা লিখুন (Bangla Unicode)</label><textarea id="bgl_in" rows="7" class="light-textarea" oninput="runBanglish()" placeholder="এখানে বাংলা লিখুন...">আমার সোনার বাংলা, আমি তোমায় ভালোবাসি।</textarea></div>
+      <div><label class="mtp-lbl">Banglish Output</label><textarea id="bgl_out" rows="7" class="light-textarea" readonly></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px;">
+      <button type="button" class="btn-primary-ui" onclick="navigator.clipboard.writeText(document.getElementById('bgl_out').value);showToast('Banglish Copied ✓');">Copy Banglish</button>
+      <button type="button" class="btn-danger-ui" onclick="document.getElementById('bgl_in').value='';runBanglish();">Clear</button>
+    </div>`,
+    '740px'
+  );
+  runBanglish();
+}
+function runBanglish() {
+  const txt = document.getElementById('bgl_in')?.value || '';
+  const vowels = {'অ':'o','আ':'a','ই':'i','ঈ':'ee','উ':'u','ঊ':'oo','ঋ':'ri','এ':'e','ঐ':'oi','ও':'o','ঔ':'ou'};
+  const kars = {'া':'a','ি':'i','ী':'ee','ু':'u','ূ':'oo','ৃ':'ri','ে':'e','ৈ':'oi','ো':'o','ৌ':'ou'};
+  const cons = {'ক':'k','খ':'kh','গ':'g','ঘ':'gh','ঙ':'ng','চ':'ch','ছ':'chh','জ':'j','ঝ':'jh','ঞ':'n','ট':'t','ঠ':'th','ড':'d','ঢ':'dh','ণ':'n','ত':'t','থ':'th','দ':'d','ধ':'dh','ন':'n','প':'p','ফ':'f','ব':'b','ভ':'bh','ম':'m','য':'j','র':'r','ল':'l','শ':'sh','ষ':'sh','স':'s','হ':'h','ড়':'r','ঢ়':'rh','য়':'y','ৎ':'t'};
+  const spec = {'ং':'ng','ঃ':'h','ঁ':'n','০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9','।':'.'};
+  let out = '';
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i], nx = txt[i + 1];
+    if (ch === 'ক' && nx === '্' && txt[i + 2] === 'ষ') { out += 'kkh'; i += 2; continue; }
+    if (ch === 'জ' && nx === '্' && txt[i + 2] === 'ঞ') { out += 'gg'; i += 2; continue; }
+    if (ch === '্') continue;
+    if (vowels[ch]) { out += vowels[ch]; continue; }
+    if (kars[ch]) { out += kars[ch]; continue; }
+    if (spec[ch]) { out += spec[ch]; continue; }
+    if (cons[ch]) {
+      if (nx === '্' && txt[i + 2] === 'য') { out += cons[ch] + 'y'; i += 2; continue; }
+      if (nx === '্' && txt[i + 2] === 'র') { out += cons[ch] + 'r'; i += 2; continue; }
+      out += cons[ch];
+      if (!kars[nx] && nx !== '্' && cons[nx]) out += 'o';
+      continue;
+    }
+    out += ch;
+  }
+  document.getElementById('bgl_out').value = out;
+}
+
+/* --- M. VISITING CARD, PHOTO NAME & DATE ADDER, STUDENT ID CARD --- */
+function openBizCardTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-id-badge"></i> Visiting / Business Card Maker',
+    'প্রফেশনাল বিজনেস কার্ড ডিজাইন করে PNG, JPG বা A4 শিট ডাউনলোড করুন',
+    `<div class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <select id="biz_theme" onchange="renderBizCard()" class="light-select">
+          <option value="indigo">Royal Indigo &amp; Slate</option><option value="dark">Dark Gold Executive</option>
+          <option value="emerald">Emerald Corporate</option><option value="crimson">Modern Crimson</option>
+        </select>
+        <input type="text" id="biz_name" value="Bidhan Ray" placeholder="Full Name" oninput="renderBizCard()" class="light-input">
+        <div class="mtp-grid-2">
+          <input type="text" id="biz_role" value="Digital Studio Manager" placeholder="Job Title" oninput="renderBizCard()" class="light-input">
+          <input type="text" id="biz_co" value="MultiToolPro Studio" placeholder="Company" oninput="renderBizCard()" class="light-input">
+        </div>
+        <div class="mtp-grid-2">
+          <input type="text" id="biz_phone" value="+880 1800-000000" placeholder="Phone" oninput="renderBizCard()" class="light-input">
+          <input type="text" id="biz_email" value="info@multitoolpro.com" placeholder="Email" oninput="renderBizCard()" class="light-input">
+        </div>
+        <input type="text" id="biz_web" value="https://multitoolpro.github.io" placeholder="Website" oninput="renderBizCard()" class="light-input">
+        <input type="text" id="biz_addr" value="Dhaka, Bangladesh" placeholder="Address" oninput="renderBizCard()" class="light-input">
+        <div><label class="mtp-lbl">Logo / Photo (Optional)</label><input type="file" accept="image/*" class="light-input" onchange="readImgFile(this.files[0],im=>{window._bizLogo=im;renderBizCard();})"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-success-ui" style="flex:1;" onclick="downloadCanvasAs(document.getElementById('biz_canvas'),'Visiting-Card.png')">Save PNG</button>
+          <button type="button" class="btn-primary-ui" style="flex:1;" onclick="exportCanvasToA4PDF(document.getElementById('biz_canvas'),'Visiting-Card-A4.pdf')">Save A4 PDF</button>
+        </div>
+      </div>
+      <div class="mtp-stage" style="text-align:center;">
+        <div class="mtp-stage-tag">300 DPI VISITING CARD PREVIEW (1050×600)</div>
+        <canvas id="biz_canvas" width="1050" height="600" style="max-width:100%;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.35);"></canvas>
+      </div>
+    </div>`,
+    '1040px'
+  );
+  window._bizLogo = null;
+  renderBizCard();
+}
+function renderBizCard() {
+  const c = document.getElementById('biz_canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const th = document.getElementById('biz_theme')?.value || 'indigo';
+  const pal = { indigo: ['#1e1b4b','#4f46e5','#e0e7ff'], dark: ['#0f172a','#eab308','#fef08a'], emerald: ['#064e3b','#10b981','#d1fae5'], crimson: ['#450a0a','#e11d48','#ffe4e6'] }[th];
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = pal[0]; ctx.fillRect(0, 0, 390, 600);
+  ctx.fillStyle = pal[1]; ctx.fillRect(390, 0, 14, 600);
+  if (window._bizLogo) {
+    ctx.save(); ctx.beginPath(); ctx.arc(195, 220, 88, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(window._bizLogo, 107, 132, 176, 176); ctx.restore();
+  } else {
+    ctx.fillStyle = pal[1]; ctx.beginPath(); ctx.arc(195, 220, 74, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 54px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText((document.getElementById('biz_co')?.value || 'M')[0].toUpperCase(), 195, 238);
+  }
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.font = '800 32px Inter, sans-serif';
+  ctx.fillText(document.getElementById('biz_co')?.value || '', 195, 365);
+  ctx.fillStyle = pal[2]; ctx.font = '600 20px Inter, sans-serif';
+  ctx.fillText(document.getElementById('biz_web')?.value || '', 195, 410);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#111827'; ctx.font = '900 44px Inter, sans-serif';
+  ctx.fillText(document.getElementById('biz_name')?.value || '', 450, 140);
+  ctx.fillStyle = pal[1]; ctx.font = '700 24px Inter, sans-serif';
+  ctx.fillText(document.getElementById('biz_role')?.value || '', 450, 185);
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(450, 215, 520, 3);
+  ctx.fillStyle = '#334155'; ctx.font = '600 24px Inter, sans-serif';
+  const lines = [`📞  ${document.getElementById('biz_phone')?.value||''}`, `✉  ${document.getElementById('biz_email')?.value||''}`, `🌐  ${document.getElementById('biz_web')?.value||''}`, `📍  ${document.getElementById('biz_addr')?.value||''}`];
+  lines.forEach((l, i) => ctx.fillText(l, 450, 285 + i * 62));
+}
+
+function openPhotoNdaTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-user-tag" style="color:#6366f1;"></i> Photo Name &amp; Date Adder',
+    'পাসপোর্ট বা চাকরির ছবির নিচে নাম ও তারিখ (Date of Photo) যুক্ত করে JPG/PNG ডাউনলোড করুন',
+    `<div class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <div class="mtp-drop-zone" onclick="document.getElementById('pnd_in').click()">
+          <p style="margin:0;font-weight:700;"><i class="fa-solid fa-camera"></i> Upload Portrait Photo</p>
+          <input type="file" id="pnd_in" accept="image/*" style="display:none;" onchange="readImgFile(this.files[0],im=>{window._pndImg=im;renderPhotoNda();})">
+        </div>
+        <input type="text" id="pnd_name" value="MD. RAHIM UDDIN" placeholder="Candidate Name" oninput="renderPhotoNda()" class="light-input">
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="pnd_date" value="${new Date().toLocaleDateString('en-GB')}" placeholder="Date (DD/MM/YYYY)" oninput="renderPhotoNda()" class="light-input">
+          <button type="button" class="mtp-tool-btn" onclick="document.getElementById('pnd_date').value=new Date().toLocaleDateString('en-GB');renderPhotoNda();">Today</button>
+        </div>
+        <div class="mtp-grid-3">
+          <div><label class="mtp-lbl">Strip BG</label><input type="color" id="pnd_bg" value="#ffffff" oninput="renderPhotoNda()" class="light-input" style="height:38px;padding:3px;"></div>
+          <div><label class="mtp-lbl">Text Color</label><input type="color" id="pnd_fg" value="#111827" oninput="renderPhotoNda()" class="light-input" style="height:38px;padding:3px;"></div>
+          <div><label class="mtp-lbl">Font Size</label><input type="number" id="pnd_fs" value="22" min="12" max="48" oninput="renderPhotoNda()" class="light-input"></div>
+        </div>
+        <label style="font-size:12.5px;font-weight:700;"><input type="checkbox" id="pnd_border" checked onchange="renderPhotoNda()"> Add Thin Border</label>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-success-ui" style="flex:1;" onclick="if(window._pndImg)downloadCanvasAs(document.getElementById('pnd_canvas'),'Photo-Name-Date.jpg','image/jpeg',0.95);else showToast('Upload photo first');">Save JPG</button>
+          <button type="button" class="btn-primary-ui" style="flex:1;" onclick="if(window._pndImg)downloadCanvasAs(document.getElementById('pnd_canvas'),'Photo-Name-Date.png');else showToast('Upload photo first');">Save PNG</button>
+        </div>
+      </div>
+      <div class="mtp-stage" style="text-align:center;">
+        <div class="mtp-stage-tag">LIVE PHOTO STRIP PREVIEW</div>
+        <canvas id="pnd_canvas" width="400" height="500" style="max-width:100%;max-height:380px;background:#fff;border-radius:6px;"></canvas>
+      </div>
+    </div>`,
+    '920px'
+  );
+  window._pndImg = null;
+  renderPhotoNda();
+}
+function renderPhotoNda() {
+  const c = document.getElementById('pnd_canvas');
+  if (!c) return;
+  const im = window._pndImg;
+  const w = im ? im.width : 400, h = im ? im.height : 480;
+  const stripH = Math.max(70, Math.round(h * 0.16));
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, w, h);
+  if (im) ctx.drawImage(im, 0, 0, w, h);
+  else { ctx.fillStyle = '#64748b'; ctx.font = 'bold 20px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Upload Photo', w/2, h/2 - 20); }
+  ctx.fillStyle = document.getElementById('pnd_bg')?.value || '#ffffff';
+  ctx.fillRect(0, h - stripH, w, stripH);
+  ctx.fillStyle = document.getElementById('pnd_fg')?.value || '#111827';
+  const fs = Math.round((parseInt(document.getElementById('pnd_fs')?.value || '22', 10)) * (w / 400));
+  ctx.textAlign = 'center';
+  ctx.font = `800 ${fs}px Inter, sans-serif`;
+  ctx.fillText(document.getElementById('pnd_name')?.value || '', w / 2, h - stripH * 0.52);
+  ctx.font = `700 ${Math.round(fs * 0.85)}px Inter, sans-serif`;
+  ctx.fillText(document.getElementById('pnd_date')?.value || '', w / 2, h - stripH * 0.16);
+  if (document.getElementById('pnd_border')?.checked) { ctx.strokeStyle = '#111827'; ctx.lineWidth = Math.max(2, w * 0.005); ctx.strokeRect(0, 0, w, h); }
+}
+
+function openStudentIdTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-address-card" style="color:#0891b2;"></i> Student ID Card Maker',
+    'স্কুল, কলেজ বা কোচিংয়ের স্টুডেন্ট আইডি কার্ড ডিজাইন করে PNG/PDF ডাউনলোড করুন',
+    `<div class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <div class="mtp-grid-2">
+          <select id="sid_orient" onchange="renderStudentId()" class="light-select"><option value="vert">Vertical Card</option><option value="horiz">Horizontal Card</option></select>
+          <input type="color" id="sid_clr" value="#0891b2" oninput="renderStudentId()" class="light-input" style="height:40px;padding:3px;">
+        </div>
+        <input type="text" id="sid_school" value="MODEL HIGH SCHOOL &amp; COLLEGE" placeholder="Institution Name" oninput="renderStudentId()" class="light-input">
+        <input type="text" id="sid_sub" value="Dhaka, Bangladesh | Est. 1995" placeholder="Address / Subtitle" oninput="renderStudentId()" class="light-input">
+        <div class="mtp-grid-2">
+          <div><label class="mtp-lbl">Student Photo</label><input type="file" accept="image/*" class="light-input" onchange="readImgFile(this.files[0],im=>{window._sidPhoto=im;renderStudentId();})"></div>
+          <div><label class="mtp-lbl">School Logo</label><input type="file" accept="image/*" class="light-input" onchange="readImgFile(this.files[0],im=>{window._sidLogo=im;renderStudentId();})"></div>
+        </div>
+        <input type="text" id="sid_name" value="Tasnim Akter" placeholder="Student Name" oninput="renderStudentId()" class="light-input">
+        <div class="mtp-grid-2">
+          <input type="text" id="sid_cls" value="Class: X (Science)" placeholder="Class / Dept" oninput="renderStudentId()" class="light-input">
+          <input type="text" id="sid_roll" value="ID: 2026-1042" placeholder="Roll / ID No" oninput="renderStudentId()" class="light-input">
+        </div>
+        <div class="mtp-grid-3">
+          <input type="text" id="sid_sess" value="2026-27" placeholder="Session" oninput="renderStudentId()" class="light-input">
+          <input type="text" id="sid_bg" value="O+" placeholder="Blood" oninput="renderStudentId()" class="light-input">
+          <input type="text" id="sid_mob" value="01800-000000" placeholder="Guardian Phone" oninput="renderStudentId()" class="light-input">
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-success-ui" style="flex:1;" onclick="downloadCanvasAs(document.getElementById('sid_canvas'),'Student-ID-Card.png')">Save PNG</button>
+          <button type="button" class="btn-primary-ui" style="flex:1;" onclick="exportCanvasToA4PDF(document.getElementById('sid_canvas'),'Student-ID-Card.pdf')">Save A4 PDF</button>
+        </div>
+      </div>
+      <div class="mtp-stage" style="text-align:center;">
+        <div class="mtp-stage-tag">STUDENT ID CARD PREVIEW</div>
+        <canvas id="sid_canvas" width="600" height="940" style="max-width:100%;max-height:460px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.35);"></canvas>
+      </div>
+    </div>`,
+    '1000px'
+  );
+  window._sidPhoto = null; window._sidLogo = null;
+  renderStudentId();
+}
+function renderStudentId() {
+  const c = document.getElementById('sid_canvas');
+  if (!c) return;
+  const vert = document.getElementById('sid_orient')?.value !== 'horiz';
+  c.width = vert ? 600 : 940; c.height = vert ? 940 : 600;
+  const ctx = c.getContext('2d'), clr = document.getElementById('sid_clr')?.value || '#0891b2';
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = clr; ctx.fillRect(0, 0, c.width, vert ? 185 : 145);
+  if (window._sidLogo) ctx.drawImage(window._sidLogo, 24, 24, 80, 80);
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+  ctx.font = `900 ${vert?25:28}px Inter,sans-serif`;
+  ctx.fillText(document.getElementById('sid_school')?.value || '', c.width / 2, vert ? 72 : 66);
+  ctx.font = '600 17px Inter,sans-serif';
+  ctx.fillText(document.getElementById('sid_sub')?.value || '', c.width / 2, vert ? 110 : 102);
+  ctx.fillStyle = '#fde047'; ctx.font = '800 18px Inter,sans-serif';
+  ctx.fillText('STUDENT IDENTITY CARD', c.width / 2, vert ? 156 : 132);
+  const px = vert ? (c.width - 210) / 2 : 55, py = vert ? 220 : 195, pw = 210, ph = 240;
+  if (window._sidPhoto) ctx.drawImage(window._sidPhoto, px, py, pw, ph);
+  else { ctx.fillStyle = '#e2e8f0'; ctx.fillRect(px, py, pw, ph); ctx.fillStyle = '#64748b'; ctx.font = 'bold 20px Inter,sans-serif'; ctx.fillText('PHOTO', px + pw/2, py + ph/2); }
+  ctx.strokeStyle = clr; ctx.lineWidth = 5; ctx.strokeRect(px, py, pw, ph);
+  const tx = vert ? c.width / 2 : 315;
+  ctx.textAlign = vert ? 'center' : 'left';
+  ctx.fillStyle = '#111827'; ctx.font = '900 34px Inter,sans-serif';
+  ctx.fillText(document.getElementById('sid_name')?.value || '', tx, vert ? 518 : 245);
+  ctx.fillStyle = clr; ctx.font = '800 22px Inter,sans-serif';
+  ctx.fillText(document.getElementById('sid_cls')?.value || '', tx, vert ? 558 : 285);
+  ctx.fillStyle = '#334155'; ctx.font = '700 21px Inter,sans-serif';
+  const rows = [document.getElementById('sid_roll')?.value, `Session: ${document.getElementById('sid_sess')?.value}`, `Blood Group: ${document.getElementById('sid_bg')?.value}`, `Emergency: ${document.getElementById('sid_mob')?.value}`];
+  rows.forEach((r, i) => ctx.fillText(r || '', tx, (vert ? 615 : 345) + i * 44));
+  ctx.fillStyle = clr; ctx.fillRect(0, c.height - 46, c.width, 46);
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.font = '700 17px Inter,sans-serif';
+  ctx.fillText('Principal Signature • Valid Identity Card', c.width / 2, c.height - 17);
+}
+
+/* --- N. A4 WRITER, STAMP WRITER, COVER LETTER, NOTICE, AFFIDAVIT --- */
+function openA4WriterTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-file-pen" style="color:#0284c7;"></i> A4 Page Rich Text Document Editor',
+    'সরাসরি বাংলা বা ইংরেজিতে A4 পেজে লিখুন, ফরম্যাট করুন এবং প্রিন্ট / PDF সেভ করুন',
+    `<div class="mtp-toolbar" style="margin-bottom:12px;">
+      <select id="a4_font" onchange="document.getElementById('a4DocEditorBox').style.fontFamily=this.value" class="light-select" style="width:auto;padding:5px 8px;">
+        <option value="'SolaimanLipi','Inter',sans-serif">SolaimanLipi (বাংলা)</option>
+        <option value="'Hind Siliguri',sans-serif">Hind Siliguri</option>
+        <option value="'Inter',sans-serif">Inter (English)</option>
+        <option value="Georgia,serif">Georgia Serif</option>
+      </select>
+      <select onchange="document.execCommand('fontSize',false,this.value)" class="light-select" style="width:auto;padding:5px 8px;">
+        <option value="2">Small</option><option value="3" selected>Normal</option><option value="4">Large</option><option value="5">Extra Large</option><option value="6">Heading</option>
+      </select>
+      <button type="button" class="mtp-tool-btn" onclick="document.execCommand('bold')"><b>B</b></button>
+      <button type="button" class="mtp-tool-btn" onclick="document.execCommand('italic')"><i>I</i></button>
+      <button type="button" class="mtp-tool-btn" onclick="document.execCommand('underline')"><u>U</u></button>
+      <button type="button" class="mtp-tool-btn" onclick="document.execCommand('justifyLeft')"><i class="fa-solid fa-align-left"></i></button>
+      <button type="button" class="mtp-tool-btn" onclick="document.execCommand('justifyCenter')"><i class="fa-solid fa-align-center"></i></button>
+      <button type="button" class="mtp-tool-btn" onclick="document.execCommand('justifyRight')"><i class="fa-solid fa-align-right"></i></button>
+      <button type="button" class="mtp-tool-btn" onclick="document.execCommand('insertUnorderedList')"><i class="fa-solid fa-list-ul"></i></button>
+      <label style="font-size:11px;font-weight:700;">Margin(mm): <input type="number" id="a4_margin" value="20" min="8" max="40" oninput="document.getElementById('a4DocEditorBox').style.padding=this.value+'mm'" style="width:52px;" class="light-input"></label>
+      <label style="font-size:11px;font-weight:700;">LH: <input type="number" id="a4_lh" value="1.7" step="0.1" min="1" max="3" oninput="document.getElementById('a4DocEditorBox').style.lineHeight=this.value" style="width:52px;" class="light-input"></label>
+    </div>
+    <div class="mtp-stage">
+      <div class="mtp-stage-tag">EDITABLE A4 SHEET (CLICK BELOW TO TYPE)</div>
+      <div id="a4DocEditorBox" contenteditable="true" class="mtp-paper" style="padding:20mm;min-height:460px;outline:none;">
+        <h2 style="text-align:center;margin-top:0;">শিরোনাম / Document Title</h2>
+        <p>এখানে আপনার প্রয়োজনীয় আবেদনপত্র, দলিল বা যেকোনো ডকুমেন্ট টাইপ করুন...</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap;">
+      <button type="button" class="btn-primary-ui" onclick="printA4EditorArea()"><i class="fa-solid fa-print"></i> Print / Save A4 PDF</button>
+      <button type="button" class="btn-success-ui" onclick="downloadBlob(new Blob(['<html><meta charset=utf-8><body>'+document.getElementById('a4DocEditorBox').innerHTML+'</body></html>'],{type:'application/msword'}),'Document.doc')">Save .DOC</button>
+      <button type="button" class="btn-danger-ui" onclick="document.getElementById('a4DocEditorBox').innerHTML='';">Clear</button>
+    </div>`,
+    '920px'
+  );
+}
+
+function openStampWriterTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-scroll" style="color:#8b5cf6;"></i> Stamp &amp; Legal Document Writer',
+    'নন-জুডিশিয়াল স্ট্যাম্প পেপারের উপরের খালি জায়গা (Top Margin) অ্যাডজাস্ট করে প্রিন্ট করুন',
+    `<div class="mtp-toolbar" style="margin-bottom:10px;">
+      <select id="stp_paperSz" class="light-select" style="width:auto;"><option value="Legal">Legal Paper (8.5×14 in)</option><option value="A4">A4 Paper</option></select>
+      <label style="font-size:12px;font-weight:700;">Top Stamp Space: <b id="stp_topVal">75</b> mm <input type="range" id="stp_top" min="20" max="140" value="75" oninput="syncStampPad()" style="vertical-align:middle;"></label>
+      <select onchange="loadStampPreset(this.value)" class="light-select" style="width:auto;">
+        <option value="chokti">চুক্তিপত্র (Agreement)</option>
+        <option value="angikar">অঙ্গীকারনামা (Undertaking)</option>
+        <option value="bayna">বায়নাপত্র (Deed Sample)</option>
+      </select>
+      <button type="button" class="mtp-tool-btn" onclick="document.execCommand('bold')"><b>B</b></button>
+      <button type="button" class="mtp-tool-btn" onclick="document.execCommand('justifyCenter')">Center</button>
+      <button type="button" class="btn-primary-ui" style="padding:6px 12px;font-size:12px;" onclick="printStampDoc()"><i class="fa-solid fa-print"></i> Print Stamp</button>
+    </div>
+    <div class="mtp-stage">
+      <div class="mtp-stage-tag">STAMP PAPER LIVE PREVIEW (TOP AREA RESERVED FOR STAMP HEADER)</div>
+      <div class="mtp-paper" style="padding:18mm;">
+        <div id="stp_headerSpace" style="height:75mm;border:2px dashed #94a3b8;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:800;font-size:12px;margin-bottom:10px;">STAMP HEADER RESERVED AREA (75 mm — Hidden on Print)</div>
+        <div id="stp_editor" contenteditable="true" style="outline:none;min-height:260px;line-height:1.9;font-size:14px;"></div>
+      </div>
+    </div>`,
+    '920px'
+  );
+  loadStampPreset('chokti');
+}
+function syncStampPad() {
+  const v = document.getElementById('stp_top').value;
+  document.getElementById('stp_topVal').textContent = v;
+  document.getElementById('stp_headerSpace').style.height = v + 'mm';
+  document.getElementById('stp_headerSpace').textContent = `STAMP HEADER RESERVED AREA (${v} mm — Hidden on Print)`;
+}
+function loadStampPreset(k) {
+  const ed = document.getElementById('stp_editor');
+  if (!ed) return;
+  const presets = {
+    chokti: `<h3 style="text-align:center;margin-top:0;">দ্বিপাক্ষিক চুক্তিপত্র</h3><p>অদ্য ...... ইংরেজি তারিখে নিম্নস্বাক্ষরকারী ১ম পক্ষ: ......, পিতা: ......, ঠিকানা: ...... এবং ২য় পক্ষ: ......, পিতা: ......, ঠিকানা: ...... এর মধ্যে নিম্নোক্ত শর্তসাপেক্ষে এই চুক্তিপত্র সম্পাদিত হইলঃ</p><p>১. ......<br>২. ......</p><p style="margin-top:40px;display:flex;justify-content:space-between;"><span>১ম পক্ষের স্বাক্ষর</span><span>২য় পক্ষের স্বাক্ষর</span></p>`,
+    angikar: `<h3 style="text-align:center;margin-top:0;">অঙ্গীকারনামা</h3><p>আমি ......, পিতা: ......, মাতা: ......, এনআইডি নং: ......, ঠিকানা: ...... অদ্য সজ্ঞানে অঙ্গীকার করিতেছি যে, ......।</p><p style="margin-top:40px;text-align:right;">স্বাক্ষর ও তারিখ</p>`,
+    bayna: `<h3 style="text-align:center;margin-top:0;">জমি বিক্রয়ের বায়নাপত্র</h3><p>বিক্রেতা ১ম পক্ষ: ...... এবং ক্রেতা ২য় পক্ষ: ...... এর মধ্যে মৌজা ......, খতিয়ান ......, দাগ ...... এর ...... শতাংশ জমি বাবদ ...... টাকা মূল্যে বায়না চুক্তি সম্পাদিত হইল।</p>`
+  };
+  ed.innerHTML = presets[k] || '';
+}
+function printStampDoc() {
+  const top = document.getElementById('stp_top')?.value || 75;
+  const sz = document.getElementById('stp_paperSz')?.value || 'Legal';
+  const body = document.getElementById('stp_editor')?.innerHTML || '';
+  printHtmlSheet('Stamp Document', body, `@page{size:${sz};margin:${top}mm 18mm 18mm 18mm;}body{font-size:14.5px;line-height:1.9;}`);
+}
+
+function openCoverLetterTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-file-signature" style="color:#6366f1;"></i> Job &amp; Cover Letter Writer',
+    'বাংলা বা ইংরেজি চাকরির আবেদনপত্র ও কাভার লেটার টেমপ্লেট এডিট ও প্রিন্ট করুন',
+    `<div class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <select id="cl_tpl" onchange="applyClPreset(this.value)" class="light-select">
+          <option value="job_en">English Job Application</option>
+          <option value="cover_en">Professional Cover Letter</option>
+          <option value="job_bn">বাংলা চাকরির আবেদনপত্র</option>
+          <option value="leave_bn">ছুটির আবেদনপত্র (বাংলা)</option>
+        </select>
+        <input type="text" id="cl_date" value="${new Date().toLocaleDateString('en-GB')}" oninput="renderClPaper()" class="light-input" placeholder="Date">
+        <input type="text" id="cl_to" oninput="renderClPaper()" class="light-input" placeholder="To / Recipient">
+        <input type="text" id="cl_org" oninput="renderClPaper()" class="light-input" placeholder="Company / Institution">
+        <input type="text" id="cl_sub" oninput="renderClPaper()" class="light-input" placeholder="Subject">
+        <textarea id="cl_body" rows="6" oninput="renderClPaper()" class="light-textarea"></textarea>
+        <div class="mtp-grid-2">
+          <input type="text" id="cl_name" value="Md. Rahim Uddin" oninput="renderClPaper()" class="light-input" placeholder="Your Name">
+          <input type="text" id="cl_phone" value="+880 1800-000000" oninput="renderClPaper()" class="light-input" placeholder="Phone / Email">
+        </div>
+        <button type="button" class="btn-primary-ui" onclick="printHtmlSheet('Cover Letter',document.getElementById('cl_paper').innerHTML)"><i class="fa-solid fa-print"></i> Print / Save A4 PDF</button>
+      </div>
+      <div class="mtp-stage"><div class="mtp-stage-tag">A4 LETTER PREVIEW</div><div class="mtp-paper" id="cl_paper"></div></div>
+    </div>`,
+    '1040px'
+  );
+  applyClPreset('job_en');
+}
+function applyClPreset(t) {
+  const map = {
+    job_en: { to:'The HR Manager', org:'ABC Corporation Ltd., Dhaka', sub:'Application for the post of Computer Operator.', body:'Dear Sir/Madam,\n\nIn response to your recent job advertisement, I would like to apply for the position of Computer Operator at your esteemed organization. I have completed my graduation and possess strong skills in MS Office, Bangla/English typing, and digital documentation.\n\nI look forward to an opportunity for an interview.' },
+    cover_en: { to:'Hiring Manager', org:'Tech Solutions BD', sub:'Cover Letter – Administrative Executive', body:'Dear Hiring Manager,\n\nI am writing to express my strong interest in joining your team. With proven experience in office management, client communication, and graphic tools, I am confident in my ability to add immediate value.\n\nThank you for your time and consideration.' },
+    job_bn: { to:'মাননীয় ব্যবস্থাপনা পরিচালক', org:'এবিএস লিমিটেড, ঢাকা', sub:'কম্পিউটার অপারেটর পদে চাকরির জন্য আবেদন।', body:'জনাব,\nবিনীত নিবেদন এই যে, বিশ্বস্ত সূত্রে জানতে পারিলাম আপনার প্রতিষ্ঠানে কম্পিউটার অপারেটর পদে লোক নিয়োগ করা হইবে। আমি উক্ত পদের একজন আগ্রহী প্রার্থী। বাংলা ও ইংরেজি টাইপিং, এমএস অফিস এবং অনলাইন কাজে আমার বাস্তব অভিজ্ঞতা রহিয়াছে।\n\nঅতএব, মহোদয়ের নিকট বিনীত প্রার্থনা আমাকে উক্ত পদে নিয়োগ দানে বাধিত করিবেন।' },
+    leave_bn: { to:'মাননীয় প্রধান শিক্ষক / কর্মকর্তা', org:'প্রতিষ্ঠানের নাম', sub:'অসুস্থতাজনিত কারণে ৩ দিনের ছুটির আবেদন।', body:'জনাব,\nবিনীত নিবেদন এই যে, আমি হঠাৎ জ্বরে আক্রান্ত হওয়ায় আগামী ...... হইতে ...... তারিখ পর্যন্ত উপস্থিত থাকিতে পারিব না।\n\nঅতএব, উক্ত ৩ দিনের ছুটি মঞ্জুর করিতে মহোদয়ের সুদৃষ্টি কামনা করিতেছি।' }
+  };
+  const d = map[t] || map.job_en;
+  document.getElementById('cl_to').value = d.to; document.getElementById('cl_org').value = d.org;
+  document.getElementById('cl_sub').value = d.sub; document.getElementById('cl_body').value = d.body;
+  renderClPaper();
+}
+function renderClPaper() {
+  const p = document.getElementById('cl_paper');
+  if (!p) return;
+  p.innerHTML = `<div style="font-size:14px;line-height:1.85;">
+    <div>Date: ${escHtml(document.getElementById('cl_date')?.value)}</div><br>
+    <div>To,<br><strong>${escHtml(document.getElementById('cl_to')?.value)}</strong><br>${escHtml(document.getElementById('cl_org')?.value)}</div><br>
+    <div><strong>Subject: ${escHtml(document.getElementById('cl_sub')?.value)}</strong></div><br>
+    <div style="white-space:pre-wrap;">${escHtml(document.getElementById('cl_body')?.value)}</div><br><br>
+    <div>Sincerely / নিবেদক,<br><br><strong>${escHtml(document.getElementById('cl_name')?.value)}</strong><br>${escHtml(document.getElementById('cl_phone')?.value)}</div>
+  </div>`;
+}
+
+function openNoticeMakerTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-bullhorn" style="color:#e11d48;"></i> Official Notice Maker (BN / EN)',
+    'স্কুল, কলেজ, অফিস বা প্রতিষ্ঠানের অফিশিয়াল নোটিশ তৈরি ও প্রিন্ট করুন',
+    `<div class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <div class="mtp-grid-2">
+          <select id="ntc_lang" onchange="renderNoticePaper()" class="light-select"><option value="bn">বাংলা নোটিশ</option><option value="en">English Notice</option></select>
+          <input type="file" accept="image/*" class="light-input" onchange="readImgFile(this.files[0],(_,u)=>{window._ntcLogo=u;renderNoticePaper();})" title="Logo">
+        </div>
+        <input type="text" id="ntc_org" value="আদর্শ বিদ্যানিকেতন স্কুল এন্ড কলেজ" oninput="renderNoticePaper()" class="light-input" placeholder="Organization Name">
+        <input type="text" id="ntc_addr" value="ঢাকা, বাংলাদেশ" oninput="renderNoticePaper()" class="light-input" placeholder="Address">
+        <div class="mtp-grid-2">
+          <input type="text" id="ntc_ref" value="স্মারক নং: ২০২৬/১০৫" oninput="renderNoticePaper()" class="light-input" placeholder="Memo/Ref No">
+          <input type="text" id="ntc_date" value="${new Date().toLocaleDateString('bn-BD')}" oninput="renderNoticePaper()" class="light-input" placeholder="Date">
+        </div>
+        <input type="text" id="ntc_sub" value="আসন্ন অর্ধ-বার্ষিক পরীক্ষা ও ছুটি সংক্রান্ত জরুরি বিজ্ঞপ্তি।" oninput="renderNoticePaper()" class="light-input" placeholder="Notice Subject">
+        <textarea id="ntc_body" rows="5" oninput="renderNoticePaper()" class="light-textarea">সংশ্লিষ্ট সকল শিক্ষার্থী ও অভিভাবকদের অবগতির জন্য জানানো যাচ্ছে যে, আগামী সপ্তাহ থেকে বিদ্যালয়ের অর্ধ-বার্ষিক পরীক্ষা শুরু হবে। সকলকে সময়মতো উপস্থিত থাকার জন্য নির্দেশ দেওয়া হলো।</textarea>
+        <div class="mtp-grid-2">
+          <input type="text" id="ntc_sign" value="অধ্যক্ষ / প্রধান শিক্ষক" oninput="renderNoticePaper()" class="light-input" placeholder="Signatory Title">
+          <button type="button" class="btn-primary-ui" onclick="printHtmlSheet('Official Notice',document.getElementById('ntc_paper').innerHTML)"><i class="fa-solid fa-print"></i> Print / Save PDF</button>
+        </div>
+      </div>
+      <div class="mtp-stage"><div class="mtp-stage-tag">OFFICIAL A4 NOTICE PREVIEW</div><div class="mtp-paper" id="ntc_paper"></div></div>
+    </div>`,
+    '1040px'
+  );
+  window._ntcLogo = '';
+  renderNoticePaper();
+}
+function renderNoticePaper() {
+  const p = document.getElementById('ntc_paper');
+  if (!p) return;
+  const bn = document.getElementById('ntc_lang')?.value === 'bn';
+  const logo = window._ntcLogo ? `<img src="${window._ntcLogo}" style="max-height:58px;margin-bottom:4px;">` : '';
+  p.innerHTML = `<div style="text-align:center;border-bottom:3px double #111827;padding-bottom:10px;margin-bottom:12px;">
+    ${logo}<h2 style="margin:0;font-size:21px;color:#111827;">${escHtml(document.getElementById('ntc_org')?.value)}</h2>
+    <div style="font-size:13px;color:#475569;">${escHtml(document.getElementById('ntc_addr')?.value)}</div>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:14px;"><span>${escHtml(document.getElementById('ntc_ref')?.value)}</span><span>${bn?'তারিখ':'Date'}: ${escHtml(document.getElementById('ntc_date')?.value)}</span></div>
+  <div style="text-align:center;margin-bottom:16px;"><span style="border:2px solid #111827;padding:4px 24px;font-weight:900;font-size:16px;letter-spacing:1px;">${bn?'নোটিশ / বিজ্ঞপ্তি':'NOTICE'}</span></div>
+  <div style="margin-bottom:12px;font-size:14px;"><strong>${bn?'বিষয়':'Subject'}: ${escHtml(document.getElementById('ntc_sub')?.value)}</strong></div>
+  <div style="font-size:14px;line-height:1.9;white-space:pre-wrap;min-height:180px;">${escHtml(document.getElementById('ntc_body')?.value)}</div>
+  <div style="margin-top:55px;text-align:right;font-size:13.5px;"><span style="border-top:1px solid #111827;padding-top:5px;display:inline-block;min-width:160px;text-align:center;"><strong>${escHtml(document.getElementById('ntc_sign')?.value)}</strong></span></div>`;
+}
+
+function openAffidavitTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-file-signature" style="color:#0d9488;"></i> Affidavit Writer (হলফনামা)',
+    'নামের বানান, বয়স বা হারানো দলিল সংক্রান্ত স্ট্যাম্প-রেডি হলফনামা তৈরি ও প্রিন্ট করুন',
+    `<div class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <div class="mtp-grid-2">
+          <select id="aff_tpl" onchange="applyAffTpl(this.value)" class="light-select">
+            <option value="name">নামের বানান সংশোধন (BN)</option>
+            <option value="lost">ডকুমেন্ট হারানো (BN)</option>
+            <option value="general_en">General Affidavit (EN)</option>
+          </select>
+          <div><label class="mtp-lbl">Stamp Top Margin: <b id="aff_topV">65</b>mm</label><input type="range" id="aff_top" min="15" max="130" value="65" oninput="document.getElementById('aff_topV').textContent=this.value;document.getElementById('aff_space').style.height=this.value+'mm';" style="width:100%;"></div>
+        </div>
+        <input type="text" id="aff_court" value="বিজ্ঞ নোটারি পাবলিক / প্রথম শ্রেণির ম্যাজিস্ট্রেট আদালত, ঢাকা।" oninput="renderAffPaper()" class="light-input">
+        <div class="mtp-grid-2">
+          <input type="text" id="aff_name" placeholder="হলফকারীর নাম" oninput="renderAffPaper()" class="light-input">
+          <input type="text" id="aff_father" placeholder="পিতা/স্বামীর নাম" oninput="renderAffPaper()" class="light-input">
+        </div>
+        <div class="mtp-grid-2">
+          <input type="text" id="aff_nid" placeholder="NID / Passport No" oninput="renderAffPaper()" class="light-input">
+          <input type="text" id="aff_age" placeholder="বয়স (Age)" oninput="renderAffPaper()" class="light-input">
+        </div>
+        <input type="text" id="aff_addr" placeholder="স্থায়ী ঠিকানা" oninput="renderAffPaper()" class="light-input">
+        <textarea id="aff_body" rows="6" oninput="renderAffPaper()" class="light-textarea"></textarea>
+        <button type="button" class="btn-primary-ui" onclick="printAffDoc()"><i class="fa-solid fa-print"></i> Print Stamp Affidavit</button>
+      </div>
+      <div class="mtp-stage"><div class="mtp-stage-tag">STAMP AFFIDAVIT PREVIEW</div>
+        <div class="mtp-paper">
+          <div id="aff_space" style="height:65mm;border:1.5px dashed #94a3b8;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#64748b;margin-bottom:10px;">STAMP HEADER MARGIN (HIDDEN ON PRINT)</div>
+          <div id="aff_paper"></div>
+        </div>
+      </div>
+    </div>`,
+    '1080px'
+  );
+  applyAffTpl('name');
+}
+function applyAffTpl(k) {
+  const b = {
+    name: '১. আমি জন্মসূত্রে বাংলাদেশের নাগরিক এবং অত্র এলাকার স্থায়ী বাসিন্দা।\n২. আমার শিক্ষাগত যোগ্যতার সনদপত্রে আমার নাম "......" এবং জাতীয় পরিচয়পত্রে "......" লিপিবদ্ধ রহিয়াছে। প্রকৃতপক্ষে উভয় নামই একই ও অভিন্ন ব্যক্তির।\n৩. ভবিষ্যতে সকল কাজে আমার সঠিক নাম "......" ব্যবহার করা হইবে।\n\nউপরোক্ত বক্তব্য আমার জ্ঞান ও বিশ্বাসমতে সম্পূর্ণ সত্য।',
+    lost: '১. গত ...... তারিখে আমার মূল ...... সনদপত্র/কার্ড অসাবধানতাবশত হারাইয়া গিয়াছে।\n২. এ বিষয়ে সংশ্লিষ্ট থানায় একটি সাধারণ ডায়েরি (GD নং: ......) করা হইয়াছে।\n৩. বর্ণিত কাগজপত্র পুনরায় উত্তোলনের জন্য এই হলফনামা সম্পাদন করিলাম।',
+    general_en: '1. That I am a law-abiding citizen and resident of the above address.\n2. That the statements made herein regarding my personal records are true and correct to the best of my knowledge and belief.\n3. That I execute this affidavit in good faith for official verification.'
+  };
+  document.getElementById('aff_body').value = b[k] || b.name;
+  renderAffPaper();
+}
+function renderAffPaper() {
+  const p = document.getElementById('aff_paper');
+  if (!p) return;
+  const en = document.getElementById('aff_tpl')?.value === 'general_en';
+  p.innerHTML = `<div style="font-size:14px;line-height:1.85;">
+    <div style="text-align:center;font-weight:900;font-size:16px;text-decoration:underline;margin-bottom:8px;">${en?'AFFIDAVIT':'হলফনামা (AFFIDAVIT)'}</div>
+    <div style="text-align:center;font-weight:700;margin-bottom:14px;">${escHtml(document.getElementById('aff_court')?.value)}</div>
+    <p>${en?'I,':'আমি'} <strong>${escHtml(document.getElementById('aff_name')?.value||'......')}</strong>, ${en?'S/O or D/O':'পিতা/স্বামী:'} ${escHtml(document.getElementById('aff_father')?.value||'......')}, ${en?'Age':'বয়স'}: ${escHtml(document.getElementById('aff_age')?.value||'..')}, NID: ${escHtml(document.getElementById('aff_nid')?.value||'......')}, ${en?'Address':'ঠিকানা'}: ${escHtml(document.getElementById('aff_addr')?.value||'......')} — ${en?'do hereby solemnly affirm and declare as follows:':'সজ্ঞানে নিম্নরূপ হলফপূর্বক ঘোষণা করিতেছি যেঃ'}</p>
+    <div style="white-space:pre-wrap;">${escHtml(document.getElementById('aff_body')?.value)}</div>
+    <div style="margin-top:42px;display:flex;justify-content:space-between;"><span style="border-top:1px solid #000;padding-top:4px;">${en?'Identified By':'শনাক্তকারী'}</span><span style="border-top:1px solid #000;padding-top:4px;">${en?'Signature of Deponent':'হলফকারীর স্বাক্ষর'}</span></div>
+  </div>`;
+}
+function printAffDoc() {
+  const top = document.getElementById('aff_top')?.value || 65;
+  printHtmlSheet('Affidavit', document.getElementById('aff_paper').innerHTML, `@page{size:Legal;margin:${top}mm 18mm 18mm 18mm;}`);
+}
+
+/* --- O. CV MAKER & BIODATA MAKER --- */
+function openCvMakerTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-file-contract" style="color:#059669;"></i> Professional CV Maker (A4 Print / PDF)',
+    'ছবি, শিক্ষাগত যোগ্যতা, অভিজ্ঞতা ও দক্ষতা যুক্ত করে আন্তর্জাতিক মানের CV তৈরি করুন',
+    `<div class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <div class="mtp-grid-2">
+          <input type="text" id="cv_name" value="MD. TANVIR AHMED" placeholder="Full Name" oninput="renderCvPaper()" class="light-input">
+          <input type="color" id="cv_clr" value="#1e3a8a" oninput="renderCvPaper()" class="light-input" style="height:40px;padding:3px;">
+        </div>
+        <input type="text" id="cv_title" value="Executive – IT &amp; Office Operations" placeholder="Job Title" oninput="renderCvPaper()" class="light-input">
+        <div class="mtp-grid-2">
+          <input type="text" id="cv_phone" value="+880 1800-000000" placeholder="Phone" oninput="renderCvPaper()" class="light-input">
+          <input type="text" id="cv_email" value="tanvir@email.com" placeholder="Email" oninput="renderCvPaper()" class="light-input">
+        </div>
+        <input type="text" id="cv_addr" value="Mirpur, Dhaka-1216, Bangladesh" placeholder="Address" oninput="renderCvPaper()" class="light-input">
+        <div><label class="mtp-lbl">Profile Photo (Optional)</label><input type="file" accept="image/*" class="light-input" onchange="readImgFile(this.files[0],(_,u)=>{window._cvPhoto=u;renderCvPaper();})"></div>
+        <textarea id="cv_summary" rows="2" class="light-textarea" oninput="renderCvPaper()" placeholder="Career Objective">Dedicated professional seeking a challenging role where technical proficiency and organizational skills contribute to company growth.</textarea>
+        <div class="mtp-sec"><span class="mtp-sec-title">Experience</span><div id="cv_expBox"></div><button type="button" class="mtp-tool-btn" onclick="window._cvExp.push({role:'Position',org:'Company',period:'2024–Present',desc:'Key responsibilities...'});renderCvLists();renderCvPaper();">+ Add Experience</button></div>
+        <div class="mtp-sec"><span class="mtp-sec-title">Education</span><div id="cv_eduBox"></div><button type="button" class="mtp-tool-btn" onclick="window._cvEdu.push({deg:'Degree',inst:'University / Board',yr:'2022',gpa:'GPA/CGPA'});renderCvLists();renderCvPaper();">+ Add Education</button></div>
+        <input type="text" id="cv_skills" value="MS Office, Graphic Design, Bangla/English Typing, Web Tools" oninput="renderCvPaper()" class="light-input" placeholder="Skills (comma separated)">
+        <button type="button" class="btn-success-ui" onclick="printHtmlSheet('Professional CV',document.getElementById('cv_paper').innerHTML)"><i class="fa-solid fa-print"></i> Print / Save CV PDF</button>
+      </div>
+      <div class="mtp-stage"><div class="mtp-stage-tag">A4 CV PREVIEW</div><div class="mtp-paper" id="cv_paper"></div></div>
+    </div>`,
+    '1120px'
+  );
+  window._cvPhoto = '';
+  window._cvExp = [{ role: 'Computer Operator', org: 'Digital Studio BD', period: '2023 – Present', desc: 'Document processing, graphic editing, and client support.' }];
+  window._cvEdu = [{ deg: 'B.Sc / Honors', inst: 'National University', yr: '2022', gpa: 'CGPA 3.45' }, { deg: 'HSC', inst: 'Dhaka Board', yr: '2018', gpa: 'GPA 4.83' }];
+  renderCvLists();
+  renderCvPaper();
+}
+function renderCvLists() {
+  document.getElementById('cv_expBox').innerHTML = window._cvExp.map((e, i) => `<div class="mtp-dyn-row" style="grid-template-columns:1fr 1fr auto;">
+    <input type="text" value="${escHtml(e.role)}" oninput="window._cvExp[${i}].role=this.value;renderCvPaper();" class="light-input" placeholder="Role">
+    <input type="text" value="${escHtml(e.org)}" oninput="window._cvExp[${i}].org=this.value;renderCvPaper();" class="light-input" placeholder="Organization">
+    <button type="button" class="btn-danger-ui" style="padding:4px 8px;" onclick="window._cvExp.splice(${i},1);renderCvLists();renderCvPaper();">&times;</button>
+    <input type="text" value="${escHtml(e.period)}" oninput="window._cvExp[${i}].period=this.value;renderCvPaper();" class="light-input" placeholder="Period">
+    <input type="text" value="${escHtml(e.desc)}" oninput="window._cvExp[${i}].desc=this.value;renderCvPaper();" class="light-input" style="grid-column:span 2;" placeholder="Details">
+  </div>`).join('');
+  document.getElementById('cv_eduBox').innerHTML = window._cvEdu.map((e, i) => `<div class="mtp-dyn-row" style="grid-template-columns:1fr 1fr 0.6fr 0.7fr auto;">
+    <input type="text" value="${escHtml(e.deg)}" oninput="window._cvEdu[${i}].deg=this.value;renderCvPaper();" class="light-input">
+    <input type="text" value="${escHtml(e.inst)}" oninput="window._cvEdu[${i}].inst=this.value;renderCvPaper();" class="light-input">
+    <input type="text" value="${escHtml(e.yr)}" oninput="window._cvEdu[${i}].yr=this.value;renderCvPaper();" class="light-input">
+    <input type="text" value="${escHtml(e.gpa)}" oninput="window._cvEdu[${i}].gpa=this.value;renderCvPaper();" class="light-input">
+    <button type="button" class="btn-danger-ui" style="padding:4px 8px;" onclick="window._cvEdu.splice(${i},1);renderCvLists();renderCvPaper();">&times;</button>
+  </div>`).join('');
+}
+function renderCvPaper() {
+  const p = document.getElementById('cv_paper');
+  if (!p) return;
+  const clr = document.getElementById('cv_clr')?.value || '#1e3a8a';
+  const photo = window._cvPhoto ? `<img src="${window._cvPhoto}" style="width:92px;height:108px;object-fit:cover;border-radius:8px;border:2px solid #fff;">` : '';
+  const skills = (document.getElementById('cv_skills')?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+  p.innerHTML = `<div style="background:${clr};color:#fff;padding:18px 22px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px;">
+    <div><h1 style="margin:0;font-size:22px;letter-spacing:0.5px;">${escHtml(document.getElementById('cv_name')?.value)}</h1>
+    <div style="font-size:13.5px;opacity:0.92;font-weight:700;margin-top:2px;">${escHtml(document.getElementById('cv_title')?.value)}</div>
+    <div style="font-size:12px;opacity:0.88;margin-top:6px;">📞 ${escHtml(document.getElementById('cv_phone')?.value)} | ✉ ${escHtml(document.getElementById('cv_email')?.value)}<br>📍 ${escHtml(document.getElementById('cv_addr')?.value)}</div></div>
+    ${photo}
+  </div>
+  <h4 style="color:${clr};border-bottom:2px solid ${clr};padding-bottom:3px;margin:0 0 6px;">CAREER OBJECTIVE</h4>
+  <p style="margin:0 0 14px;font-size:12.5px;">${escHtml(document.getElementById('cv_summary')?.value)}</p>
+  <h4 style="color:${clr};border-bottom:2px solid ${clr};padding-bottom:3px;margin:0 0 8px;">WORK EXPERIENCE</h4>
+  ${window._cvExp.map(e=>`<div style="margin-bottom:8px;font-size:12.5px;"><div style="display:flex;justify-content:space-between;"><strong>${escHtml(e.role)} — ${escHtml(e.org)}</strong><span style="color:#64748b;">${escHtml(e.period)}</span></div><div>${escHtml(e.desc)}</div></div>`).join('')}
+  <h4 style="color:${clr};border-bottom:2px solid ${clr};padding-bottom:3px;margin:12px 0 8px;">EDUCATION</h4>
+  <table class="mtp-table"><thead><tr><th>Degree</th><th>Institution</th><th>Year</th><th>Result</th></tr></thead><tbody>${window._cvEdu.map(e=>`<tr><td><b>${escHtml(e.deg)}</b></td><td>${escHtml(e.inst)}</td><td>${escHtml(e.yr)}</td><td>${escHtml(e.gpa)}</td></tr>`).join('')}</tbody></table>
+  <h4 style="color:${clr};border-bottom:2px solid ${clr};padding-bottom:3px;margin:12px 0 8px;">SKILLS</h4>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;">${skills.map(s=>`<span style="background:#eef2ff;color:${clr};padding:3px 10px;border-radius:50px;font-size:11.5px;font-weight:700;">${escHtml(s)}</span>`).join('')}</div>`;
+}
+
+function openBiodataTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-file-contract" style="color:#7c3aed;"></i> Biodata Maker (Job &amp; Marriage)',
+    'চাকরি বা বিয়ের জন্য সুন্দর বাংলা ও ইংরেজি বায়োডাটা তৈরি ও প্রিন্ট করুন',
+    `<div class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <select id="bio_mode" onchange="renderBioPaper()" class="light-select">
+          <option value="marriage_bn">বিবাহ বায়োডাটা (বাংলা)</option>
+          <option value="marriage_en">Marriage Biodata (English)</option>
+          <option value="job_en">Job Biodata (English)</option>
+        </select>
+        <div><label class="mtp-lbl">Photo (Optional)</label><input type="file" accept="image/*" class="light-input" onchange="readImgFile(this.files[0],(_,u)=>{window._bioPhoto=u;renderBioPaper();})"></div>
+        <div class="mtp-grid-2">
+          <input type="text" id="bio_name" value="মোঃ সাকিব হাসান" placeholder="Name" oninput="renderBioPaper()" class="light-input">
+          <input type="text" id="bio_dob" value="১০/০৫/১৯৯৮" placeholder="Date of Birth" oninput="renderBioPaper()" class="light-input">
+        </div>
+        <div class="mtp-grid-2">
+          <input type="text" id="bio_father" value="মোঃ করিম উদ্দিন (ব্যবসায়ী)" placeholder="Father Name" oninput="renderBioPaper()" class="light-input">
+          <input type="text" id="bio_mother" value="মোছাঃ রাহেলা বেগম (গৃহিণী)" placeholder="Mother Name" oninput="renderBioPaper()" class="light-input">
+        </div>
+        <div class="mtp-grid-3">
+          <input type="text" id="bio_h" value="৫ ফুট ৮ ইঞ্চি" placeholder="Height" oninput="renderBioPaper()" class="light-input">
+          <input type="text" id="bio_rel" value="ইসলাম" placeholder="Religion" oninput="renderBioPaper()" class="light-input">
+          <input type="text" id="bio_bg" value="B+" placeholder="Blood" oninput="renderBioPaper()" class="light-input">
+        </div>
+        <input type="text" id="bio_edu" value="স্নাতকোত্তর (মাস্টার্স), ঢাকা বিশ্ববিদ্যালয়" placeholder="Education" oninput="renderBioPaper()" class="light-input">
+        <input type="text" id="bio_job" value="সফটওয়্যার ইঞ্জিনিয়ার, ঢাকা" placeholder="Profession / Income" oninput="renderBioPaper()" class="light-input">
+        <input type="text" id="bio_addr" value="মিরপুর-১০, ঢাকা" placeholder="Address" oninput="renderBioPaper()" class="light-input">
+        <input type="text" id="bio_mob" value="01800-000000" placeholder="Contact" oninput="renderBioPaper()" class="light-input">
+        <button type="button" class="btn-primary-ui" onclick="printHtmlSheet('Biodata',document.getElementById('bio_paper').innerHTML)"><i class="fa-solid fa-print"></i> Print / Save PDF</button>
+      </div>
+      <div class="mtp-stage"><div class="mtp-stage-tag">BIODATA A4 PREVIEW</div><div class="mtp-paper" id="bio_paper"></div></div>
+    </div>`,
+    '1040px'
+  );
+  window._bioPhoto = '';
+  renderBioPaper();
+}
+function renderBioPaper() {
+  const p = document.getElementById('bio_paper');
+  if (!p) return;
+  const m = document.getElementById('bio_mode')?.value || 'marriage_bn';
+  const bn = m === 'marriage_bn';
+  const title = bn ? 'বায়োডাটা (BIODATA)' : (m === 'marriage_en' ? 'MARRIAGE BIODATA' : 'PERSONAL BIODATA');
+  const photo = window._bioPhoto ? `<img src="${window._bioPhoto}" style="width:95px;height:115px;object-fit:cover;border:2px solid #7c3aed;border-radius:8px;">` : '';
+  const rows = [
+    [bn?'নাম':'Full Name', document.getElementById('bio_name')?.value],
+    [bn?'জন্ম তারিখ':'Date of Birth', document.getElementById('bio_dob')?.value],
+    [bn?'পিতার নাম':'Father\'s Name', document.getElementById('bio_father')?.value],
+    [bn?'মাতার নাম':'Mother\'s Name', document.getElementById('bio_mother')?.value],
+    [bn?'উচ্চতা':'Height', document.getElementById('bio_h')?.value],
+    [bn?'ধর্ম':'Religion', document.getElementById('bio_rel')?.value],
+    [bn?'রক্তের গ্রুপ':'Blood Group', document.getElementById('bio_bg')?.value],
+    [bn?'শিক্ষাগত যোগ্যতা':'Education', document.getElementById('bio_edu')?.value],
+    [bn?'পেশা':'Occupation', document.getElementById('bio_job')?.value],
+    [bn?'ঠিকানা':'Address', document.getElementById('bio_addr')?.value],
+    [bn?'যোগাযোগ':'Contact', document.getElementById('bio_mob')?.value]
+  ];
+  p.innerHTML = `<div style="border:3px double #7c3aed;padding:20px;border-radius:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #7c3aed;padding-bottom:10px;margin-bottom:14px;">
+      <div><h2 style="margin:0;color:#7c3aed;">${title}</h2><small style="color:#64748b;">বিসমিল্লাহির রাহমানির রাহিম</small></div>${photo}
+    </div>
+    <table class="mtp-table">${rows.map(r=>`<tr><td style="width:36%;font-weight:800;background:#faf5ff;">${r[0]}</td><td>${escHtml(r[1])}</td></tr>`).join('')}</table>
+  </div>`;
+}
+
+/* --- P. OMR SHEET GENERATOR --- */
+function openOmrTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-circle-check" style="color:#6366f1;"></i> OMR Sheet Generator (Printable A4)',
+    'স্কুল, কলেজ বা কোচিংয়ের পরীক্ষার জন্য 25–100 প্রশ্নের প্রিন্ট-রেডি OMR শিট তৈরি করুন',
+    `<div class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <select id="omr_lang" onchange="renderOmrSheet()" class="light-select"><option value="en">English (A B C D E)</option><option value="bn">বাংলা (ক খ গ ঘ ঙ)</option></select>
+        <input type="text" id="omr_inst" value="MODEL ACADEMY &amp; COACHING" oninput="renderOmrSheet()" class="light-input" placeholder="Institution Name">
+        <input type="text" id="omr_exam" value="Model Test Examination – 2026" oninput="renderOmrSheet()" class="light-input" placeholder="Exam Title">
+        <div class="mtp-grid-2">
+          <select id="omr_total" onchange="renderOmrSheet()" class="light-select"><option value="25">25 Questions</option><option value="30">30 Questions</option><option value="50" selected>50 Questions</option><option value="100">100 Questions</option></select>
+          <select id="omr_opts" onchange="renderOmrSheet()" class="light-select"><option value="4" selected>4 Options (A-D)</option><option value="5">5 Options (A-E)</option></select>
+        </div>
+        <label style="font-size:12.5px;font-weight:700;"><input type="checkbox" id="omr_roll" checked onchange="renderOmrSheet()"> Include Roll &amp; Set Code Boxes</label>
+        <button type="button" class="btn-primary-ui" onclick="printHtmlSheet('OMR Sheet',document.getElementById('omr_paper').innerHTML)"><i class="fa-solid fa-print"></i> Print / Save A4 OMR PDF</button>
+      </div>
+      <div class="mtp-stage"><div class="mtp-stage-tag">A4 OMR SHEET PREVIEW</div><div class="mtp-paper" id="omr_paper" style="padding:18px;"></div></div>
+    </div>`,
+    '1080px'
+  );
+  renderOmrSheet();
+}
+function renderOmrSheet() {
+  const p = document.getElementById('omr_paper');
+  if (!p) return;
+  const bn = document.getElementById('omr_lang')?.value === 'bn';
+  const total = parseInt(document.getElementById('omr_total')?.value || '50', 10);
+  const optCnt = parseInt(document.getElementById('omr_opts')?.value || '4', 10);
+  const labels = (bn ? ['ক','খ','গ','ঘ','ঙ'] : ['A','B','C','D','E']).slice(0, optCnt);
+  const cols = total <= 30 ? 2 : total <= 50 ? 2 : 4;
+  const perCol = Math.ceil(total / cols);
+  let gridHtml = `<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:10px;margin-top:10px;">`;
+  for (let c = 0; c < cols; c++) {
+    gridHtml += `<div style="border:1.5px solid #111827;border-radius:6px;padding:6px 8px;">`;
+    for (let r = 1; r <= perCol; r++) {
+      const q = c * perCol + r;
+      if (q > total) break;
+      gridHtml += `<div style="display:flex;align-items:center;justify-content:space-between;padding:2px 0;font-size:11px;border-bottom:1px dotted #e2e8f0;">
+        <b style="width:22px;">${String(q).padStart(2,'0')}</b>
+        <div style="display:flex;gap:5px;">${labels.map(l=>`<span style="width:17px;height:17px;border:1.4px solid #111827;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;">${l}</span>`).join('')}</div>
+      </div>`;
+    }
+    gridHtml += '</div>';
+  }
+  gridHtml += '</div>';
+  const rollHtml = document.getElementById('omr_roll')?.checked ? `<div style="display:flex;justify-content:space-between;gap:10px;border:1.5px solid #111827;padding:8px 12px;border-radius:6px;margin-top:8px;font-size:11.5px;">
+    <span><b>Name:</b> _______________________</span><span><b>Roll No:</b> [ ][ ][ ][ ][ ][ ]</span><span><b>Set:</b> (A) (B) (C) (D)</span>
+  </div>` : '';
+  p.innerHTML = `<div style="border:2px solid #111827;padding:10px;border-radius:6px;">
+    <div style="text-align:center;border-bottom:2px solid #111827;padding-bottom:6px;">
+      <h3 style="margin:0;font-size:17px;">${escHtml(document.getElementById('omr_inst')?.value)}</h3>
+      <div style="font-size:12px;font-weight:700;">${escHtml(document.getElementById('omr_exam')?.value)} • OMR ANSWER SHEET</div>
+    </div>${rollHtml}${gridHtml}
+  </div>`;
+}
+
+/* --- Q. PHOTOCOPY COST, IP CHECKER, NET SPEED TEST, FARAYEZ PROPERTY --- */
+function openCopyCostTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-calculator" style="color:#4f46e5;"></i> Photocopy &amp; Print Cost Calculator',
+    'কাগজ, কালি, বিদ্যুৎ ও অপচয় হিসাব করে প্রতি পেজ খরচ এবং নিট লাভ বের করুন',
+    `<div class="mtp-grid-2" style="background:#f8fafc;padding:14px;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:14px;">
+      <div><label class="mtp-lbl">Paper Ream Price (500 Sheets, ৳)</label><input type="number" id="cc_ream" value="480" oninput="calcCopyCost()" class="light-input"></div>
+      <div><label class="mtp-lbl">Toner / Ink Price (৳)</label><input type="number" id="cc_toner" value="850" oninput="calcCopyCost()" class="light-input"></div>
+      <div><label class="mtp-lbl">Toner Yield (Pages)</label><input type="number" id="cc_yield" value="2000" oninput="calcCopyCost()" class="light-input"></div>
+      <div><label class="mtp-lbl">Power &amp; Maintenance / Page (৳)</label><input type="number" id="cc_maint" value="0.25" step="0.05" oninput="calcCopyCost()" class="light-input"></div>
+      <div><label class="mtp-lbl">Wastage (%)</label><input type="number" id="cc_waste" value="3" oninput="calcCopyCost()" class="light-input"></div>
+      <div><label class="mtp-lbl">Selling Price / Copy (৳)</label><input type="number" id="cc_sell" value="2.5" step="0.25" oninput="calcCopyCost()" class="light-input"></div>
+      <div style="grid-column:span 2;"><label class="mtp-lbl">Total Job Copies</label><input type="number" id="cc_qty" value="100" min="1" oninput="calcCopyCost()" class="light-input"></div>
+    </div>
+    <div id="cc_out" class="stats-grid"></div>`,
+    '660px'
+  );
+  calcCopyCost();
+}
+function calcCopyCost() {
+  const ream = parseFloat(document.getElementById('cc_ream')?.value || '0') || 0;
+  const toner = parseFloat(document.getElementById('cc_toner')?.value || '0') || 0;
+  const yld = Math.max(1, parseFloat(document.getElementById('cc_yield')?.value || '1'));
+  const maint = parseFloat(document.getElementById('cc_maint')?.value || '0') || 0;
+  const waste = parseFloat(document.getElementById('cc_waste')?.value || '0') || 0;
+  const sell = parseFloat(document.getElementById('cc_sell')?.value || '0') || 0;
+  const qty = Math.max(1, parseInt(document.getElementById('cc_qty')?.value || '1', 10));
+  const paperPg = ream / 500, tonerPg = toner / yld;
+  const costPg = (paperPg + tonerPg + maint) * (1 + waste / 100);
+  const profitPg = sell - costPg;
+  const margin = sell > 0 ? (profitPg / sell) * 100 : 0;
+  document.getElementById('cc_out').innerHTML = `
+    <div class="stat-card"><p>Cost / Page</p><h4>৳${costPg.toFixed(2)}</h4></div>
+    <div class="stat-card"><p>Profit / Page</p><h4 style="color:${profitPg>=0?'#059669':'#dc2626'};">৳${profitPg.toFixed(2)}</h4></div>
+    <div class="stat-card"><p>Profit Margin</p><h4>${margin.toFixed(1)}%</h4></div>
+    <div class="stat-card"><p>Total Job Profit (${qty})</p><h4 style="color:#059669;">৳${(profitPg*qty).toFixed(2)}</h4></div>`;
+}
+
+function openIpCheckerTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-globe" style="color:#0284c7;"></i> IP Address &amp; Network Info Checker',
+    'আপনার পাবলিক IP, ISP, শহর, দেশ ও ব্রাউজার নেটওয়ার্ক তথ্য দেখুন',
+    `<div style="text-align:center;margin-bottom:14px;">
+      <div style="font-size:12px;font-weight:800;color:#64748b;">YOUR PUBLIC IP ADDRESS</div>
+      <div id="ip_addrVal" style="font-family:'Fira Code',monospace;font-size:28px;font-weight:900;color:#0284c7;margin:6px 0;">Checking...</div>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button type="button" class="btn-primary-ui" onclick="runIpCheck()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        <button type="button" class="btn-success-ui" onclick="navigator.clipboard.writeText(document.getElementById('ip_addrVal').textContent);showToast('IP Copied ✓');">Copy IP</button>
+      </div>
+    </div>
+    <div id="ip_grid" class="stats-grid"></div>`,
+    '660px'
+  );
+  runIpCheck();
+}
+async function runIpCheck() {
+  const ipEl = document.getElementById('ip_addrVal'), gEl = document.getElementById('ip_grid');
+  if (!ipEl) return;
+  ipEl.textContent = 'Detecting...';
+  let data = null;
+  try {
+    const r = await fetch('https://ipwho.is/', { cache: 'no-store' });
+    const j = await r.json();
+    if (j && j.ip) data = { ip: j.ip, isp: j.connection?.isp || j.connection?.org || 'N/A', city: j.city, region: j.region, country: j.country, lat: j.latitude, lon: j.longitude, tz: j.timezone?.id };
+  } catch {}
+  if (!data) {
+    try {
+      const j = await (await fetch('https://ipapi.co/json/', { cache: 'no-store' })).json();
+      if (j && j.ip) data = { ip: j.ip, isp: j.org || 'N/A', city: j.city, region: j.region, country: j.country_name, lat: j.latitude, lon: j.longitude, tz: j.timezone };
+    } catch {}
+  }
+  if (!data) {
+    try {
+      const j = await (await fetch('https://api.ipify.org?format=json')).json();
+      data = { ip: j.ip, isp: 'N/A', city: 'N/A', region: '', country: 'N/A', lat: '-', lon: '-', tz: Intl.DateTimeFormat().resolvedOptions().timeZone };
+    } catch { ipEl.textContent = 'Offline / Blocked'; return; }
+  }
+  ipEl.textContent = data.ip;
+  const conn = navigator.connection?.effectiveType ? navigator.connection.effectiveType.toUpperCase() : (navigator.onLine ? 'ONLINE' : 'OFFLINE');
+  gEl.innerHTML = `
+    <div class="stat-card"><p>ISP / Provider</p><h4 style="font-size:15px;">${escHtml(data.isp)}</h4></div>
+    <div class="stat-card"><p>Location</p><h4 style="font-size:15px;">${escHtml(data.city)}, ${escHtml(data.country)}</h4></div>
+    <div class="stat-card"><p>Coordinates</p><h4 style="font-size:15px;">${data.lat}, ${data.lon}</h4></div>
+    <div class="stat-card"><p>Timezone / Net</p><h4 style="font-size:15px;">${escHtml(data.tz)} (${conn})</h4></div>`;
+}
+
+function openSpeedTestTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-gauge-high" style="color:#2563eb;"></i> Internet Speed Test',
+    'রিয়েল-টাইম ডাউনলোড স্পিড (Mbps) ও পিং (Latency) পরিমাপ করুন',
+    `<div style="text-align:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:20px;">
+      <div id="spd_mbps" style="font-size:44px;font-weight:900;color:#2563eb;font-family:'Fira Code',monospace;">0.00 <span style="font-size:18px;">Mbps</span></div>
+      <div id="spd_status" style="font-size:13px;font-weight:700;color:#64748b;margin:6px 0 12px;">Click Start Test to measure real throughput</div>
+      <div style="height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;max-width:420px;margin:0 auto 14px;">
+        <div id="spd_bar" style="height:100%;width:0%;background:linear-gradient(90deg,#2563eb,#10b981);transition:width 0.25s;"></div>
+      </div>
+      <div class="stats-grid" style="margin-bottom:14px;">
+        <div class="stat-card"><p>Ping (Latency)</p><h4 id="spd_ping">-- ms</h4></div>
+        <div class="stat-card"><p>Download Speed</p><h4 id="spd_dl">-- Mbps</h4></div>
+        <div class="stat-card"><p>Transfer Rate</p><h4 id="spd_mbs">-- MB/s</h4></div>
+      </div>
+      <button type="button" id="spd_btn" class="btn-primary-ui" onclick="runNetSpeedTest()"><i class="fa-solid fa-play"></i> Start Speed Test</button>
+    </div>`,
+    '600px'
+  );
+}
+async function runNetSpeedTest() {
+  const btn = document.getElementById('spd_btn'), st = document.getElementById('spd_status'), bar = document.getElementById('spd_bar');
+  if (!btn) return;
+  btn.disabled = true;
+  if (window._speedAbort) window._speedAbort.abort();
+  window._speedAbort = new AbortController();
+  const sig = window._speedAbort.signal;
+  try {
+    st.textContent = 'Measuring Ping / Latency...'; bar.style.width = '15%';
+    const pings = [];
+    for (let i = 0; i < 3; i++) {
+      const t0 = performance.now();
+      await fetch(`https://speed.cloudflare.com/__down?bytes=0&r=${Math.random()}`, { cache: 'no-store', signal: sig });
+      pings.push(performance.now() - t0);
+    }
+    const avgPing = Math.round(pings.reduce((a, b) => a + b, 0) / pings.length);
+    document.getElementById('spd_ping').textContent = avgPing + ' ms';
+
+    const stages = [500000, 2000000, 4000000];
+    let totalBytes = 0, totalMs = 0;
+    for (let i = 0; i < stages.length; i++) {
+      st.textContent = `Testing Download (${Math.round(stages[i]/1000)} KB chunk)...`;
+      bar.style.width = (35 + i * 22) + '%';
+      const t0 = performance.now();
+      const resp = await fetch(`https://speed.cloudflare.com/__down?bytes=${stages[i]}&r=${Math.random()}`, { cache: 'no-store', signal: sig });
+      const buf = await resp.arrayBuffer();
+      totalMs += (performance.now() - t0);
+      totalBytes += buf.byteLength;
+      const mbps = (totalBytes * 8) / (totalMs / 1000) / 1e6;
+      document.getElementById('spd_mbps').innerHTML = `${mbps.toFixed(2)} <span style="font-size:18px;">Mbps</span>`;
+      document.getElementById('spd_dl').textContent = mbps.toFixed(2) + ' Mbps';
+      document.getElementById('spd_mbs').textContent = (mbps / 8).toFixed(2) + ' MB/s';
+    }
+    bar.style.width = '100%';
+    st.textContent = 'Speed Test Complete ✓';
+  } catch (e) {
+    if (e.name !== 'AbortError') st.textContent = 'Test failed (check network connection).';
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function openPropertyTool() {
+  openUniversalModal(
+    '<i class="fa-solid fa-scale-balanced" style="color:#059669;"></i> Property Distribution (ফারায়েজ ক্যালকুলেটর)',
+    'ইসলামী ফারায়েজ আইন অনুযায়ী ওয়ারিশদের মধ্যে জমি (শতাংশ/কাঠা) ও নগদ টাকার সঠিক বণ্টন',
+    `<div class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <div class="mtp-grid-2">
+          <div><label class="mtp-lbl">মোট জমি (শতাংশ / Decimal)</label><input type="number" id="prop_land" value="100" min="0" oninput="calcFarayez()" class="light-input"></div>
+          <div><label class="mtp-lbl">মোট নগদ অর্থ (৳)</label><input type="number" id="prop_cash" value="100000" min="0" oninput="calcFarayez()" class="light-input"></div>
+        </div>
+        <div class="mtp-grid-2">
+          <div><label class="mtp-lbl">মৃত ব্যক্তি (Deceased)</label><select id="prop_gender" onchange="calcFarayez()" class="light-select"><option value="male">পুরুষ (স্ত্রী আছে)</option><option value="female">নারী (স্বামী আছে)</option></select></div>
+          <div><label class="mtp-lbl">স্ত্রী / স্বামী সংখ্যা</label><input type="number" id="prop_spouse" value="1" min="0" max="4" oninput="calcFarayez()" class="light-input"></div>
+        </div>
+        <div class="mtp-grid-2">
+          <div><label class="mtp-lbl">পুত্র (Sons)</label><input type="number" id="prop_sons" value="2" min="0" oninput="calcFarayez()" class="light-input"></div>
+          <div><label class="mtp-lbl">কন্যা (Daughters)</label><input type="number" id="prop_daus" value="1" min="0" oninput="calcFarayez()" class="light-input"></div>
+        </div>
+        <div style="display:flex;gap:14px;font-size:13px;font-weight:700;">
+          <label><input type="checkbox" id="prop_father" onchange="calcFarayez()"> পিতা জীবিত</label>
+          <label><input type="checkbox" id="prop_mother" checked onchange="calcFarayez()"> মাতা জীবিত</label>
+        </div>
+        <div class="mtp-grid-2">
+          <div><label class="mtp-lbl">সহোদর ভাই (কোনো সন্তান/পিতা না থাকলে)</label><input type="number" id="prop_bros" value="0" min="0" oninput="calcFarayez()" class="light-input"></div>
+          <div><label class="mtp-lbl">সহোদর বোন</label><input type="number" id="prop_sis" value="0" min="0" oninput="calcFarayez()" class="light-input"></div>
+        </div>
+        <button type="button" class="btn-success-ui" onclick="printHtmlSheet('Farayez Property Report',document.getElementById('prop_out').innerHTML)"><i class="fa-solid fa-print"></i> Print Distribution Sheet</button>
+      </div>
+      <div class="mtp-stage"><div class="mtp-stage-tag">FARAYEZ DISTRIBUTION TABLE</div><div class="mtp-paper" id="prop_out" style="min-height:360px;"></div></div>
+    </div>`,
+    '1040px'
+  );
+  calcFarayez();
+}
+function calcFarayez() {
+  const land = parseFloat(document.getElementById('prop_land')?.value || '0') || 0;
+  const cash = parseFloat(document.getElementById('prop_cash')?.value || '0') || 0;
+  const gender = document.getElementById('prop_gender')?.value || 'male';
+  const spouseRaw = Math.max(0, parseInt(document.getElementById('prop_spouse')?.value || '0', 10));
+  const spouse = gender === 'female' ? Math.min(1, spouseRaw) : Math.min(4, spouseRaw);
+  const sons = Math.max(0, parseInt(document.getElementById('prop_sons')?.value || '0', 10));
+  const daus = Math.max(0, parseInt(document.getElementById('prop_daus')?.value || '0', 10));
+  const father = !!document.getElementById('prop_father')?.checked;
+  const mother = !!document.getElementById('prop_mother')?.checked;
+  const bros = Math.max(0, parseInt(document.getElementById('prop_bros')?.value || '0', 10));
+  const sis = Math.max(0, parseInt(document.getElementById('prop_sis')?.value || '0', 10));
+  const hasDesc = sons > 0 || daus > 0;
+  const sibCount = (father || sons > 0) ? 0 : (bros + sis);
+  const shares = [];
+  let fixedSum = 0;
+
+  if (spouse > 0) {
+    const sShare = gender === 'male' ? (hasDesc ? 1/8 : 1/4) : (hasDesc ? 1/4 : 1/2);
+    shares.push({ name: gender === 'male' ? `স্ত্রী (${spouse} জন)` : 'স্বামী', f: sShare, radd: false });
+    fixedSum += sShare;
+  }
+  if (mother) {
+    let mShare = (hasDesc || (bros + sis) >= 2) ? 1/6 : 1/3;
+    if (!hasDesc && father && (bros + sis) < 2 && spouse > 0) mShare = (1 - fixedSum) / 3;
+    shares.push({ name: 'মাতা (Mother)', f: mShare, radd: true });
+    fixedSum += mShare;
+  }
+  let fatherFixed = 0;
+  if (father && hasDesc) {
+    fatherFixed = 1/6;
+    shares.push({ name: 'পিতা (Father - Fixed)', f: fatherFixed, radd: !sons });
+    fixedSum += fatherFixed;
+  }
+  if (!sons && daus > 0) {
+    const dShare = daus === 1 ? 1/2 : 2/3;
+    shares.push({ name: `কন্যা (${daus} জন)`, f: dShare, radd: true });
+    fixedSum += dShare;
+  }
+
+  let rem = Math.max(0, 1 - fixedSum);
+  let hasAsaba = false;
+  if (sons > 0 && rem > 0) {
+    hasAsaba = true;
+    const parts = sons * 2 + daus;
+    shares.push({ name: `পুত্র (${sons} জন)`, f: rem * ((sons * 2) / parts), radd: false });
+    if (daus > 0) shares.push({ name: `কন্যা (${daus} জন)`, f: rem * (daus / parts), radd: false });
+    rem = 0;
+  } else if (father && !sons && rem > 0) {
+    hasAsaba = true;
+    const existing = shares.find(x => x.name.startsWith('পিতা'));
+    if (existing) { existing.f += rem; existing.name = 'পিতা (Fixed + Asaba)'; }
+    else shares.push({ name: 'পিতা (Father - Asaba)', f: rem, radd: false });
+    rem = 0;
+  } else if (!hasDesc && !father && sibCount > 0) {
+    if (bros > 0 && rem > 0) {
+      hasAsaba = true;
+      const parts = bros * 2 + sis;
+      shares.push({ name: `ভাই (${bros} জন)`, f: rem * ((bros * 2) / parts), radd: false });
+      if (sis > 0) shares.push({ name: `বোন (${sis} জন)`, f: rem * (sis / parts), radd: false });
+      rem = 0;
+    } else if (sis > 0) {
+      const sS = sis === 1 ? 1/2 : 2/3;
+      shares.push({ name: `বোন (${sis} জন)`, f: sS, radd: true });
+      fixedSum += sS;
+      rem = Math.max(0, 1 - fixedSum);
+    }
+  }
+
+  // Awl (proportional reduction if total > 1)
+  const totalNow = shares.reduce((a, b) => a + b.f, 0);
+  if (totalNow > 1.0001) {
+    shares.forEach(s => { s.f = s.f / totalNow; });
+  } else if (!hasAsaba && totalNow > 0 && totalNow < 0.9999) {
+    // Radd (redistribute remainder to non-spouse Quranic heirs, or spouse if alone)
+    const raddPool = shares.filter(s => s.radd);
+    const pool = raddPool.length ? raddPool : shares;
+    const poolSum = pool.reduce((a, b) => a + b.f, 0);
+    const left = 1 - totalNow;
+    pool.forEach(s => { s.f += left * (s.f / poolSum); });
+  }
+
+  const out = document.getElementById('prop_out');
+  if (!shares.length) { out.innerHTML = '<p style="text-align:center;color:#64748b;">কমপক্ষে একজন ওয়ারিশ নির্বাচন করুন।</p>'; return; }
+  out.innerHTML = `<h3 style="margin:0 0 10px;color:#059669;text-align:center;">ইসলামী ফারায়েজ সম্পত্তি বণ্টন হিসাব</h3>
+    <table class="mtp-table"><thead><tr><th>ওয়ারিশ (Heir)</th><th>অংশ (%)</th><th>জমি (শতাংশ)</th><th>জমি (কাঠা)</th><th>নগদ (৳)</th></tr></thead><tbody>
+    ${shares.map(s => `<tr><td><b>${s.name}</b></td><td>${(s.f*100).toFixed(2)}%</td><td>${(land*s.f).toFixed(2)}</td><td>${((land*s.f)/1.65).toFixed(2)}</td><td>৳${(cash*s.f).toLocaleString('en-US',{maximumFractionDigits:2})}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+
+/* --- R. TOOL BUILDER REGISTRY --- */
+const TOOL_BUILDERS = {
+  qrgen: openQrGenTool,
+  barcode: openBarcodeTool,
+  pdfcompressor: openPdfCompressorTool,
+  sigremover: openSigRemoverTool,
+  enhancer: openEnhancerTool,
+  imgconverter: openImgConverterTool,
+  imagecrop: openImageCropTool,
+  ocr: openOcrTool,
+  recorder: openScreenRecorderTool,
+  excel: openExcelTool,
+  invoicemaker: openInvoiceMakerTool,
+  quotationmaker: openQuotationMakerTool,
+  cashmemo: openCashMemoTool,
+  waformatter: openWaFormatterTool,
+  datetowords: openDateToWordsTool,
+  banglish: openBanglishTool,
+  bizcard: openBizCardTool,
+  photonda: openPhotoNdaTool,
+  studentid: openStudentIdTool,
+  a4writer: openA4WriterTool,
+  stamp: openStampWriterTool,
+  coverletter: openCoverLetterTool,
+  notice: openNoticeMakerTool,
+  affidavit: openAffidavitTool,
+  cvmaker: openCvMakerTool,
+  biodata: openBiodataTool,
+  omr: openOmrTool,
+  copycost: openCopyCostTool,
+  ipchecker: openIpCheckerTool,
+  speedtest: openSpeedTestTool,
+  property: openPropertyTool
+};
 
 /* ID Card / NID Joiner Helpers */
 function loadIdCardImg(file, side) {
@@ -2263,19 +4459,6 @@ function renderTypedSig() {
 function clearSigCanvas() {
   const c = document.getElementById('sigPadCanvas');
   if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
-}
-
-/* QR & Barcode Renderer */
-function renderCodes() {
-  const val = document.getElementById('codeGenInput')?.value || 'MultiToolPro';
-  const qrBox = document.getElementById('qrRenderBox');
-  if (qrBox && window.QRCode) {
-    qrBox.innerHTML = '';
-    new QRCode(qrBox, { text: val, width: 150, height: 150 });
-  }
-  if (window.JsBarcode) {
-    try { JsBarcode('#barcodeRenderSvg', val, { format: 'CODE128', width: 1.6, height: 60, displayValue: true }); } catch {}
-  }
 }
 
 /* Age, Land, Unit, Video Editor Helpers */
