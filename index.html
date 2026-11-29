@@ -144,6 +144,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" crossorigin="anonymous" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" crossorigin="anonymous" defer></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" crossorigin="anonymous" defer></script>
 
 <style>
 :root {
@@ -257,7 +258,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
     #facc15 340deg,
     #cbd5e1 360deg
   );
-  animation: idspRotateBorder 3.5s linear infinite;
+  animation: idspRotateBorder 12s linear infinite;
   z-index: -2;
 }
 .idsp-clock-widget::after {
@@ -630,7 +631,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .site-footer::before {
   content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
   background: linear-gradient(90deg, #4f46e5, #06b6d4, #10b981, #f59e0b, #4f46e5);
-  background-size: 200% 100%; animation: footerBorderFlow 5s linear infinite;
+  background-size: 200% 100%; animation: footerBorderFlow 18s linear infinite;
 }
 @keyframes footerBorderFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
 .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 10px; font-weight: 700; font-size: 13px; }
@@ -693,8 +694,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
         <span class="idsp-gregorian-text" id="idspGregorianText">--</span>
         <span class="idsp-sep-dash">|</span>
         <span class="idsp-bangla-text" id="idspBanglaText">--</span>
-        <span class="idsp-sep-dash">|</span>
-        <span class="idsp-hijri-text" id="idspHijriText">--</span>
       </div>
     </div>
 
@@ -785,6 +784,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
           <div class="mode-icon-wrap"><i class="fa-solid fa-cloud-arrow-up"></i></div>
           <div class="mode-card-title">স্টুডিও ফটো ও ফাইল ডাটাবেজ</div>
           <div class="mode-card-sub">No Login • Local Studio Photo &amp; File Vault</div>
+        </div>
+        <div class="mode-card-btn" data-tool-id="multishare" data-keywords="multishare share text photo file pc to phone qr code short link মাল্টিশেয়ার" onclick="launchTool('multishare')" style="--btn-color:#0ea5e9;">
+          <button type="button" class="fav-star-btn" aria-label="Toggle favorite" onclick="toggleFavorite(event,'multishare')"><i class="fa-solid fa-star"></i></button>
+          <div class="mode-icon-wrap"><i class="fa-solid fa-share-nodes"></i></div>
+          <div class="mode-card-title">MultiShare (PC ⇄ Phone Share)</div>
+          <div class="mode-card-sub">No Login • Share Text, Photo &amp; Files via Link/QR</div>
         </div>
         <div class="mode-card-btn" data-tool-id="idcard" data-keywords="id card crop to pdf nid আইডি কার্ড" onclick="launchTool('idcard')" style="--btn-color:#4f46e5;">
           <button type="button" class="fav-star-btn" aria-label="Toggle favorite" onclick="toggleFavorite(event,'idcard')"><i class="fa-solid fa-star"></i></button>
@@ -1561,20 +1566,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
       }
       const bnEl = document.getElementById('idspBanglaText');
       if (bnEl) bnEl.textContent = `${toBn(bDay)} ${bnMonths[bMonthIdx]} ${toBn(bYear)} বঙ্গাব্দ`;
-
-      const hijriEl = document.getElementById('idspHijriText');
-      if (hijriEl) {
-        const hMonths = ['মহররম','সফর','রবিউল আউয়াল','রবিউস সানি','জমাদিউল আউয়াল','জমাদিউস সানি','রজব','শাবান','রমজান','শাওয়াল','জিলকদ','জিলহজ্জ'];
-        try {
-          const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(now);
-          const hd = parseInt(parts.find(p => p.type === 'day')?.value || '1', 10);
-          const hm = Math.max(1, Math.min(12, parseInt(parts.find(p => p.type === 'month')?.value || '1', 10)));
-          const hy = parseInt(parts.find(p => p.type === 'year')?.value || '1448', 10);
-          hijriEl.textContent = `${toBn(hd)} ${hMonths[hm - 1]} ${toBn(hy)} হিজরি।`;
-        } catch {
-          hijriEl.textContent = 'হিজরি তারিখ';
-        }
-      }
     } catch (e) {}
   }
   updateClock();
@@ -2404,6 +2395,7 @@ function cleanupModalResources() {
     window._recState = null;
   }
   if (window._speedAbort) { try { window._speedAbort.abort(); } catch {} window._speedAbort = null; }
+  if (window._msPeer) { try { window._msPeer.destroy(); } catch {} window._msPeer = null; }
   const ve = document.getElementById('vePreviewVideo');
   if (ve) { try { ve.pause(); } catch {} }
 }
@@ -5360,8 +5352,215 @@ function openEasyFormsTool() {
   );
 }
 
+/* --- W. MULTISHARE (NO-LOGIN CROSS-DEVICE TEXT, PHOTO, FILE & LINK SHARE) --- */
+function msEncodeUtf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function msDecodeUtf8(b64u) {
+  let b64 = b64u.replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const bin = atob(b64);
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function openMultiShareTool(opts = {}) {
+  openUniversalModal(
+    '<i class="fa-solid fa-share-nodes" style="color:#0ea5e9;"></i> MultiShare – Instant Text, Photo &amp; File Share',
+    'লগইন ছাড়াই টেক্সট, ছবি বা ফাইল থেকে সরাসরি শেয়ার লিংক, শর্ট কোড ও QR কোড তৈরি করে অন্য ডিভাইসে খুলুন',
+    `<div class="mtp-tab-row">
+      <button type="button" id="ms_tSend" class="mtp-tab-btn active" onclick="msSwitchTab('send')"><i class="fa-solid fa-paper-plane"></i> Send / Create Link</button>
+      <button type="button" id="ms_tRecv" class="mtp-tab-btn" onclick="msSwitchTab('recv')"><i class="fa-solid fa-inbox"></i> Open Link / Code</button>
+    </div>
+    <div id="ms_paneSend" class="mtp-studio-grid">
+      <div class="mtp-panel">
+        <span class="mtp-sec-title">১. টেক্সট, লিংক অথবা ছবি/ফাইল দিন</span>
+        <textarea id="ms_text" rows="5" class="light-textarea" oninput="msRefreshLink()" placeholder="যেকোনো টেক্সট, লিংক বা নোট এখানে লিখুন...">${escHtml(opts.shareText || '')}</textarea>
+        <div class="mtp-drop-zone" onclick="document.getElementById('ms_fileIn').click()" style="padding:14px;">
+          <i class="fa-solid fa-cloud-arrow-up" style="font-size:24px;color:#0ea5e9;"></i>
+          <p id="ms_fileLbl" style="margin:4px 0 0;font-size:12.5px;font-weight:700;">Select Photo or File (PNG, JPG, PDF, etc.)</p>
+          <input type="file" id="ms_fileIn" style="display:none;" onchange="msHandleFile(this.files[0])">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-primary-ui" style="flex:1;" onclick="msStartP2PSender()"><i class="fa-solid fa-tower-broadcast"></i> Generate Share Link &amp; Code</button>
+          <button type="button" class="btn-success-ui" onclick="msCopyShareLink()"><i class="fa-regular fa-copy"></i> Copy Link</button>
+        </div>
+      </div>
+      <div class="mtp-panel" style="text-align:center;background:#fff;">
+        <span class="mtp-sec-title">SHAREABLE LINK, QR &amp; CODE</span>
+        <div id="ms_qrBox" style="display:inline-flex;padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;margin:0 auto;"></div>
+        <div id="ms_codeBox" style="display:none;background:#f0f9ff;border:1.5px dashed #0ea5e9;border-radius:12px;padding:10px;margin-top:6px;">
+          <div style="font-size:11px;font-weight:800;color:#0369a1;">MULTISHARE CODE</div>
+          <div id="ms_shortCode" onclick="navigator.clipboard.writeText(this.textContent);showToast('Code Copied ✓');" style="font-family:'Fira Code',monospace;font-size:28px;font-weight:900;color:#0ea5e9;letter-spacing:4px;cursor:pointer;">------</div>
+          <div id="ms_sendStatus" style="font-size:12px;font-weight:700;color:#475569;">Ready</div>
+        </div>
+        <input type="text" id="ms_shareUrl" class="light-input" readonly style="font-size:11.5px;font-family:'Fira Code',monospace;" placeholder="Generated share link will appear here...">
+      </div>
+    </div>
+    <div id="ms_paneRecv" style="display:none;">
+      <div class="mtp-panel" style="max-width:600px;margin:0 auto;">
+        <span class="mtp-sec-title">MultiShare ৬-অক্ষরের কোড দিয়ে রিসিভ করুন</span>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="ms_joinCode" value="${escHtml(opts.joinCode || '')}" maxlength="6" placeholder="e.g. A4K92B" class="light-input" style="font-family:'Fira Code',monospace;font-size:18px;text-transform:uppercase;letter-spacing:3px;text-align:center;">
+          <button type="button" class="btn-primary-ui" onclick="msJoinReceiver()"><i class="fa-solid fa-download"></i> Open</button>
+        </div>
+        <div id="ms_recvStatus" style="font-size:12.5px;font-weight:700;color:#0284c7;text-align:center;">Enter Share Code or open a generated ?share= link</div>
+        <textarea id="ms_recvText" rows="5" class="light-textarea" readonly placeholder="Shared text will appear here..."></textarea>
+        <div id="ms_recvFileBox" style="display:none;background:#ecfdf5;border:1px solid #a7f3d0;padding:12px;border-radius:12px;text-align:center;">
+          <img id="ms_recvImg" style="max-height:220px;border-radius:8px;display:none;margin:0 auto 8px;">
+          <div id="ms_recvFileName" style="font-weight:800;font-size:13px;margin-bottom:8px;"></div>
+          <a id="ms_recvDl" class="btn-success-ui"><i class="fa-solid fa-download"></i> Download Shared File</a>
+        </div>
+        <button type="button" class="btn-dark-ui" onclick="navigator.clipboard.writeText(document.getElementById('ms_recvText').value);showToast('Copied ✓');">Copy Shared Text</button>
+      </div>
+    </div>`,
+    '920px'
+  );
+  window._msFile = null;
+  window._msCompactImg = '';
+  if (opts.joinCode) {
+    msSwitchTab('recv'); msJoinReceiver();
+  } else if (opts.shareImg) {
+    msSwitchTab('recv');
+    document.getElementById('ms_recvStatus').textContent = 'Shared photo opened from MultiShare link ✓';
+    msDisplayReceivedFile(opts.shareImgName || 'MultiShare-Photo.jpg', 'image/jpeg', opts.shareImg);
+  } else if (opts.shareText) {
+    msSwitchTab('recv');
+    document.getElementById('ms_recvText').value = opts.shareText;
+    document.getElementById('ms_recvStatus').textContent = 'Shared text opened from MultiShare link ✓';
+    msRefreshLink();
+  } else {
+    msRefreshLink();
+  }
+}
+function msSwitchTab(t) {
+  document.getElementById('ms_tSend').classList.toggle('active', t === 'send');
+  document.getElementById('ms_tRecv').classList.toggle('active', t === 'recv');
+  document.getElementById('ms_paneSend').style.display = t === 'send' ? 'grid' : 'none';
+  document.getElementById('ms_paneRecv').style.display = t === 'recv' ? 'block' : 'none';
+}
+function msRenderQr(url) {
+  const box = document.getElementById('ms_qrBox');
+  if (!box || !window.QRCode) return;
+  box.innerHTML = '';
+  new QRCode(box, { text: url.length > 900 ? url.slice(0, 900) : url, width: 170, height: 170, correctLevel: QRCode.CorrectLevel.L });
+}
+function msBaseUrl() {
+  return location.origin && location.origin !== 'null' ? location.origin + location.pathname : 'https://multitoolpro.github.io/';
+}
+function msHandleFile(file) {
+  if (!file) return;
+  window._msFile = file;
+  window._msCompactImg = '';
+  document.getElementById('ms_fileLbl').textContent = `${file.name} (${Math.round(file.size/1024)} KB) ✓`;
+  if (file.type.startsWith('image/')) {
+    readImgFile(file, im => {
+      const c = document.createElement('canvas');
+      const scale = Math.min(1, 360 / Math.max(im.width, im.height));
+      c.width = Math.max(1, Math.round(im.width * scale));
+      c.height = Math.max(1, Math.round(im.height * scale));
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL('image/jpeg', 0.65);
+      if (dataUrl.length <= 16000) {
+        window._msCompactImg = dataUrl;
+        const url = `${msBaseUrl()}?share=i:${msEncodeUtf8(dataUrl)}`;
+        document.getElementById('ms_shareUrl').value = url;
+        msRenderQr(url.length <= 900 ? url : msBaseUrl());
+      }
+      msStartP2PSender();
+    });
+  } else {
+    msStartP2PSender();
+  }
+}
+function msRefreshLink() {
+  const txt = document.getElementById('ms_text')?.value || '';
+  const url = txt ? `${msBaseUrl()}?share=t:${msEncodeUtf8(txt.slice(0, 1200))}` : msBaseUrl();
+  const inp = document.getElementById('ms_shareUrl');
+  if (inp) inp.value = url;
+  msRenderQr(url);
+}
+function msCopyShareLink() {
+  const url = document.getElementById('ms_shareUrl')?.value;
+  if (!url) return;
+  navigator.clipboard.writeText(url);
+  showToast('MultiShare Link Copied ✓');
+}
+function msDisplayReceivedFile(name, type, srcUrl) {
+  document.getElementById('ms_recvFileBox').style.display = 'block';
+  document.getElementById('ms_recvFileName').textContent = name;
+  const dl = document.getElementById('ms_recvDl');
+  dl.href = srcUrl; dl.download = name;
+  const img = document.getElementById('ms_recvImg');
+  if ((type || '').startsWith('image/') || srcUrl.startsWith('data:image/')) { img.src = srcUrl; img.style.display = 'block'; } else img.style.display = 'none';
+}
+function msStartP2PSender() {
+  if (!window.Peer) {
+    msRefreshLink();
+    showToast('Direct link ready (P2P engine loading for large files)');
+    return;
+  }
+  if (window._msPeer) { try { window._msPeer.destroy(); } catch {} }
+  const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+  const peerId = 'mtp-ms-' + code;
+  document.getElementById('ms_codeBox').style.display = 'block';
+  document.getElementById('ms_shortCode').textContent = code;
+  const st = document.getElementById('ms_sendStatus');
+  st.textContent = 'Creating MultiShare room...';
+  const shareUrl = `${msBaseUrl()}?share=p:${code}`;
+  document.getElementById('ms_shareUrl').value = shareUrl;
+  msRenderQr(shareUrl);
+  const peer = new Peer(peerId);
+  window._msPeer = peer;
+  peer.on('open', () => { st.textContent = `Share link or code ${code} ready`; showToast(`MultiShare Code ${code} Ready ✓`); });
+  peer.on('connection', conn => {
+    st.textContent = 'Receiver connected! Sending...';
+    const text = document.getElementById('ms_text')?.value || '';
+    const file = window._msFile;
+    conn.on('open', async () => {
+      if (file) {
+        const buf = await file.arrayBuffer();
+        conn.send({ type: 'multishare', text, fileName: file.name, fileType: file.type || 'application/octet-stream', fileBuf: buf });
+      } else {
+        conn.send({ type: 'multishare', text });
+      }
+      st.textContent = 'Delivered via MultiShare ✓';
+      showToast('MultiShare Sent ✓');
+    });
+  });
+  peer.on('error', err => { st.textContent = 'Error: ' + (err.type || 'Retry'); });
+}
+function msJoinReceiver() {
+  const code = (document.getElementById('ms_joinCode')?.value || '').trim().toUpperCase();
+  const st = document.getElementById('ms_recvStatus');
+  if (code.length < 4) { showToast('Enter valid MultiShare Code'); return; }
+  if (!window.Peer) { showToast('MultiShare P2P loading, wait 2s'); return; }
+  if (window._msPeer) { try { window._msPeer.destroy(); } catch {} }
+  st.textContent = `Connecting to ${code}...`;
+  const peer = new Peer();
+  window._msPeer = peer;
+  peer.on('open', () => {
+    const conn = peer.connect('mtp-ms-' + code, { reliable: true });
+    conn.on('data', data => {
+      if (data?.text) document.getElementById('ms_recvText').value = data.text;
+      if (data?.fileBuf) {
+        const blob = new Blob([data.fileBuf], { type: data.fileType || 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        msDisplayReceivedFile(`${data.fileName} (${Math.round(blob.size/1024)} KB)`, data.fileType, url);
+      }
+      st.textContent = 'Opened from MultiShare ✓';
+      showToast('Received ✓');
+    });
+    conn.on('error', () => { st.textContent = 'Connection failed. Check code or keep sender tab open.'; });
+  });
+  peer.on('error', () => { st.textContent = 'Share code expired or sender offline.'; });
+}
+
 /* --- R. TOOL BUILDER REGISTRY --- */
 const TOOL_BUILDERS = {
+  multishare: openMultiShareTool,
   studiocloud: openStudioCloudTool,
   bdresult: openBdResultTool,
   phonetic: openPhoneticTool,
@@ -6028,7 +6227,7 @@ function initFloatingParticles() {
     const p = document.createElement('span');
     p.className = 'mtp-particle';
     const sz = 28 + (i % 5) * 18;
-    p.style.cssText = `width:${sz}px;height:${sz}px;left:${(i * 7.3) % 96}%;animation-duration:${14 + (i % 6) * 3}s;animation-delay:-${(i * 2.1) % 14}s;`;
+    p.style.cssText = `width:${sz}px;height:${sz}px;left:${(i * 7.3) % 96}%;animation-duration:${30 + (i % 6) * 5}s;animation-delay:-${(i * 4.5) % 30}s;`;
     container.appendChild(p);
   }
 }
@@ -6049,6 +6248,13 @@ window.addEventListener('DOMContentLoaded', () => {
   generateEmails();
   update2FA();
   initVisitorCounters();
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const sh = sp.get('share') || '';
+    if (sh.startsWith('t:')) openMultiShareTool({ shareText: msDecodeUtf8(sh.slice(2)) });
+    else if (sh.startsWith('i:')) openMultiShareTool({ shareImg: msDecodeUtf8(sh.slice(2)) });
+    else if (sh.startsWith('p:')) openMultiShareTool({ joinCode: sh.slice(2) });
+  } catch {}
 });
 </script>
 </body>
