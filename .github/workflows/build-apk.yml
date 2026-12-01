@@ -5,23 +5,50 @@ on: [push, workflow_dispatch]
 jobs:
   build-capacitor-apk:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Wrap with Capacitor Android
+
+      - name: Prepare web files
+        run: |
+          mkdir -p www
+          cp index.html www/
+          cp -r fonts www/ 2>/dev/null || true
+          cp favicon.png www/ 2>/dev/null || true
+
+      - name: Install Capacitor
         run: |
           npm install @capacitor/core@^6 @capacitor/cli@^6 @capacitor/android@^6
-          npx cap init "MultitoolPro" "com.example.multitoolpro" --web-dir "."
+
+      - name: Initialize Capacitor
+        run: |
+          npx cap init "MultitoolPro" "com.example.multitoolpro" --web-dir "www"
+
+      - name: Add Android platform
+        run: |
           npx cap add android
+
+      - name: Sync Android
+        run: |
           npx cap sync android
-          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: MultitoolPro-web-apk
           path: 'android/app/build/outputs/apk/debug/*.apk'
