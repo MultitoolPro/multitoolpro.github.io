@@ -1,0 +1,27 @@
+name: Package MultitoolPro Web App to APK
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build-capacitor-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Wrap with Capacitor Android
+        run: |
+          npm install @capacitor/core@^6 @capacitor/cli@^6 @capacitor/android@^6
+          npx cap init "MultitoolPro" "com.example.multitoolpro" --web-dir "."
+          npx cap add android
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MultitoolPro-web-apk
+          path: 'android/app/build/outputs/apk/debug/*.apk'
