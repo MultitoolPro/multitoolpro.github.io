@@ -4,16 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NID Data Extractor — MultiToolPro</title>
-<!-- UPDATED: 2 Box + Smart Merge + Scan Icon + MTP Font + Compress Fix -->
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap');
 @font-face{font-family:'MTP';src:url('fonts/multitoolprofont.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'MTP';src:url('fonts/multitoolprofont-bold.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'MTP';src:url('fonts/multitoolprofont-bold.woff2') format('woff2');font-weight:800;font-display:swap}
 :root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#eef2ff;--paper:#fff;--ok:#059669;--wa:#16a34a;--blue:#2563eb}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP','Hind Siliguri',sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP','Kohinoor Bangla','Bangla Sangam MN',-apple-system,sans-serif}
 .wrap{max-width:660px;margin:0 auto;padding:16px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 16px;animation:fadeDown .5s ease both}
 .brand{font-weight:800;font-size:16px;letter-spacing:-.02em}.brand span{color:var(--muted);font-weight:400;font-size:13px}
@@ -27,7 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP','Hind Sili
 .card{background:var(--paper);border:1px solid #fff;border-radius:20px;padding:20px;box-shadow:0 8px 30px rgba(15,23,42,.08);margin-top:14px;animation:fadeUp .6s cubic-bezier(.22,1,.36,1) both}
 .hint{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7}
 .modes{display:flex;gap:8px;margin-top:16px;background:#f1f5f9;padding:4px;border-radius:13px}
-.modes button{flex:1;padding:12px;border-radius:10px;font-weight:800;cursor:pointer;border:none;background:transparent;font-size:14px;color:var(--muted);transition:.25s;font-family:'MTP',sans-serif}
+.modes button{flex:1;padding:12px;border-radius:10px;font-weight:800;cursor:pointer;border:none;background:transparent;font-size:14px;color:var(--muted);transition:.25s;font-family:'MTP','Kohinoor Bangla','Bangla Sangam MN',-apple-system,sans-serif}
 .modes button.active{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.1)}
 .upload-zone{margin-top:14px;border:2px dashed #a78bfa;border-radius:18px;background:linear-gradient(180deg,#faf5ff,#fff);padding:20px 14px;text-align:center;position:relative;overflow:hidden}
 .upload-zone::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 0%,rgba(167,139,250,.18),transparent 50%),radial-gradient(circle at 90% 100%,rgba(249,115,22,.14),transparent 50%)}
@@ -37,12 +35,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP','Hind Sili
 .upload-zone b{font-weight:800;font-size:17px;position:relative;z-index:1}
 .upload-zone p{color:var(--muted);font-size:13px;margin:6px 0 12px;line-height:1.6;position:relative;z-index:1}
 .up-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
-.btn-up{padding:12px 16px;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;border:none;font-family:'MTP',sans-serif;transition:.2s;display:inline-flex;align-items:center;gap:6px}
+.btn-up{padding:12px 16px;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;border:none;font-family:'MTP','Kohinoor Bangla','Bangla Sangam MN',-apple-system,sans-serif;transition:.2s;display:inline-flex;align-items:center;gap:6px}
 .btn-up:active{transform:scale(.97)}
 .btn-gallery{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;box-shadow:0 6px 16px rgba(15,23,42,.25)}
 .btn-camera{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
 #preview,#preview2,#previewAny{width:100%;border-radius:14px;display:none;margin:10px 0;max-height:240px;object-fit:contain;background:#fafafa;border:1px solid var(--line);animation:fadeIn .4s ease both}
-.btn{width:100%;padding:14px;border-radius:13px;font-weight:800;font-size:15px;cursor:pointer;border:none;transition:.18s;font-family:'MTP',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn{width:100%;padding:14px;border-radius:13px;font-weight:800;font-size:15px;cursor:pointer;border:none;transition:.18s;font-family:'MTP','Kohinoor Bangla','Bangla Sangam MN',-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn:active{transform:scale(.98)}
 .btn-main{background:linear-gradient(135deg,#f97316,#ec4899);color:#fff;box-shadow:0 8px 20px rgba(236,72,153,.35);font-size:16px}
 .btn-main:hover{filter:brightness(1.05);transform:translateY(-1px)}
@@ -56,12 +54,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP','Hind Sili
 #status b{color:var(--ink)}
 .lbl{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
 .row{display:flex;gap:8px}
-.row input,.row textarea{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:15px;outline:none;background:#fff;font-family:inherit}
+.row input,.row textarea{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:15px;outline:none;background:#fff;font-family:'MTP','Kohinoor Bangla','Bangla Sangam MN',-apple-system,sans-serif}
 .row input:focus,.row textarea:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.12)}
 #anyBox{display:none}
-#anyText{width:100%;min-height:180px;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.7;font-family:inherit;outline:none;resize:vertical}
+#anyText{width:100%;min-height:200px;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:15px;line-height:1.85;font-family:'MTP','Kohinoor Bangla','Bangla Sangam MN',-apple-system,sans-serif;outline:none;resize:vertical;white-space:pre-wrap;word-break:break-word}
 .hist{margin-top:18px}.hist b{font-size:13px}
-.hist-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13px;margin-top:8px;background:#fafafa;line-height:1.6}
+.hist-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13px;margin-top:8px;background:#fafafa;line-height:1.6;font-family:'MTP','Kohinoor Bangla','Bangla Sangam MN',-apple-system,sans-serif}
 .foot{font-size:12px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.6}
 .progress{height:5px;background:#e2e8f0;border-radius:999px;overflow:hidden;display:none;margin-top:10px}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#ec4899,#f97316);width:0%;transition:width .3s ease;position:relative}
@@ -80,14 +78,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP','Hind Sili
 <div class="topbar"><div class="brand">MultiToolPro <span>• Studio Tools</span></div><a class="back" href="index.html">← All Tools</a></div>
 <div class="hero">
 <h1>NID Data Extractor</h1>
-<p>NID এর সামনে / পেছনে — যেকোনো 1টা বা 2টা ছবি দিলেই ডাটা আসবে।</p>
-<div class="trust"><span>ছবি সার্ভারে সেভ হয় না</span><span>Fast & Secure</span></div>
+<p>বাংলা টেক্সটের জন্য অপটিমাইজ করা — iPhone এর বাংলা ফন্টেই দেখাবে।</p>
+<div class="trust"><span>ছবি সার্ভারে সেভ হয় না</span><span>বাংলা ১০০% সাপোর্ট</span></div>
 </div>
 <div class="card">
-<div class="hint"><b>ভালো রেজাল্টের জন্য</b><br>1. NID টেবিলে রেখে উপর থেকে সোজা ছবি তুলুন<br>2. আলোতে তুলুন, ছায়া ফেলবেন না<br>3. 1টা ছবি দিলেও হবে, 2টা দিলে আরো ভালো আসবে</div>
+<div class="hint"><b>বাংলা ভালো আসার জন্য</b><br>1. NID টেবিলে রেখে উপর থেকে সোজা ছবি তুলুন<br>2. আলোতে তুলুন, ছায়া ফেলবেন না<br>3. বাংলা বই / কাগজ হলেও একইভাবে কাজ করবে</div>
 <div class="modes">
 <button id="modeNid" class="active" onclick="setMode('nid')">NID / Birth Certificate</button>
-<button id="modeAny" onclick="setMode('any')">Any Photo → Text</button>
+<button id="modeAny" onclick="setMode('any')">বাংলা যেকোনো ছবি → লেখা</button>
 </div>
 <div id="nidBox">
 <div class="upload-zone">
@@ -114,8 +112,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP','Hind Sili
 <div id="anyBox">
 <div class="upload-zone">
 <div class="upload-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
-<b>যেকোনো 1টা ছবি আপলোড করুন</b>
-<p>বই, ব্যানার, হাতে লেখা, প্রশ্ন — যেকোনো লেখা</p>
+<b>বাংলা যেকোনো 1টা ছবি আপলোড করুন</b>
+<p>বাংলা বই, ব্যানার, হাতে লেখা, প্রশ্ন — যেকোনো বাংলা লেখা<br>ছবিতে যেভাবে লেখা আছে, ঠিক ওইভাবেই থাকবে</p>
 <div class="up-btns">
 <label class="btn-up btn-gallery">Gallery থেকে নিন<input type="file" id="inpAny" accept="image/*" hidden></label>
 <label class="btn-up btn-camera">Camera<input type="file" id="inpAnyCam" accept="image/*" capture="environment" hidden></label>
@@ -127,25 +125,25 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP','Hind Sili
 <div class="progress" id="prog"><i id="progBar"></i></div>
 <p id="status">Ready to scan</p>
 <div id="result" style="display:none">
-<label class="lbl">নাম — বাংলা</label><div class="row"><input id="f_nameBn" placeholder="নাম (বাংলা)"><button class="btn-copy" onclick="copyOne('f_nameBn')">Copy</button></div>
+<label class="lbl">নাম — বাংলা</label><div class="row"><input id="f_nameBn" lang="bn" placeholder="নাম (বাংলা)"><button class="btn-copy" onclick="copyOne('f_nameBn')">Copy</button></div>
 <label class="lbl">Name — English</label><div class="row"><input id="f_nameEn" placeholder="Name (English)"><button class="btn-copy" onclick="copyOne('f_nameEn')">Copy</button></div>
-<label class="lbl">বাবার নাম</label><div class="row"><input id="f_father" placeholder="বাবার নাম"><button class="btn-copy" onclick="copyOne('f_father')">Copy</button></div>
-<label class="lbl">মায়ের নাম</label><div class="row"><input id="f_mother" placeholder="মায়ের নাম"><button class="btn-copy" onclick="copyOne('f_mother')">Copy</button></div>
+<label class="lbl">বাবার নাম</label><div class="row"><input id="f_father" lang="bn" placeholder="বাবার নাম"><button class="btn-copy" onclick="copyOne('f_father')">Copy</button></div>
+<label class="lbl">মায়ের নাম</label><div class="row"><input id="f_mother" lang="bn" placeholder="মায়ের নাম"><button class="btn-copy" onclick="copyOne('f_mother')">Copy</button></div>
 <label class="lbl">জন্ম তারিখ</label><div class="row"><input id="f_dob" placeholder="যেমন: 14 Mar 1943"><button class="btn-copy" onclick="copyOne('f_dob')">Copy</button></div>
-<label class="lbl">ঠিকানা</label><div class="row"><textarea id="f_addr" rows="2" placeholder="ঠিকানা"></textarea><button class="btn-copy" onclick="copyOne('f_addr')">Copy</button></div>
+<label class="lbl">ঠিকানা</label><div class="row"><textarea id="f_addr" lang="bn" rows="2" placeholder="ঠিকানা"></textarea><button class="btn-copy" onclick="copyOne('f_addr')">Copy</button></div>
 <label class="lbl">NID / Birth No.</label><div class="row"><input id="f_nid" placeholder="10 / 13 / 17 Digit"><button class="btn-copy" onclick="copyOne('f_nid')">Copy</button></div>
-<button class="btn btn-green" onclick="copyAll()">Copy All Data</button>
+<button class="btn btn-green" onclick="copyAll()">Copy All — Original Format</button>
 <button class="btn btn-wa" onclick="shareWhatsApp()">WhatsApp এ পাঠান</button>
-<button class="btn btn-blue" onclick="downloadTXT()">Download TXT</button>
+<button class="btn btn-blue" onclick="downloadTXT()">Download Original Format</button>
 <button class="btn btn-ghost" onclick="clearAll()">Clear</button>
 <p style="font-size:12px;color:var(--muted);margin:10px 0 0;">ভুল থাকলে উপরে হাতে ঠিক করে নিন, তারপর Copy করুন।</p>
 </div>
 <div id="anyResult" style="display:none">
-<label class="lbl">Extracted Text</label>
-<textarea id="anyText" placeholder="এখানে লেখা আসবে..."></textarea>
-<button class="btn btn-green" onclick="copyAny()">Copy Text</button>
+<label class="lbl">Extracted Text — বাংলা ছবির মতোই আছে</label>
+<textarea id="anyText" lang="bn" placeholder="এখানে বাংলা লেখা আসবে..."></textarea>
+<button class="btn btn-green" onclick="copyAny()">Copy Text — Original Format</button>
 <button class="btn btn-wa" onclick="shareWhatsAppAny()">WhatsApp এ পাঠান</button>
-<button class="btn btn-blue" onclick="downloadTXTAny()">Download TXT</button>
+<button class="btn btn-blue" onclick="downloadTXTAny()">Download Original Format</button>
 <button class="btn btn-ghost" onclick="clearAll()">Clear</button>
 </div>
 <div class="hist" id="histBox" style="display:none"><b>Recent History — শেষ ৫টা</b><div id="histList"></div></div>
@@ -165,7 +163,7 @@ function setMode(m){
   document.getElementById('anyBox').style.display=m==='any'?'block':'none';
   document.getElementById('result').style.display='none';
   document.getElementById('anyResult').style.display='none';
-  document.getElementById('status').innerText=m==='nid'?'NID Mode — Box 1 / Box 2 তে যেকোনো ছবি দিন':'Any Photo Mode — 1টা ছবি দিন';
+  document.getElementById('status').innerText=m==='nid'?'NID Mode — Box 1 / Box 2 তে যেকোনো ছবি দিন':'বাংলা Mode — 1টা ছবি দিন';
   document.getElementById('extractBtn').innerHTML=SCAN_ICON+(m==='nid'?'Extract Data':'Extract Text');
 }
 function bindFile(id, previewId, cb, msg){
@@ -181,11 +179,11 @@ async function compressImage(file){
   return new Promise((res)=>{
     let img=new Image();
     img.onload=()=>{
-      let maxW=1200; let w=img.width,h=img.height;
+      let maxW=1400; let w=img.width,h=img.height;
       if(w>maxW){ let r=maxW/w; w=Math.round(maxW); h=Math.round(h*r); }
       let c=document.createElement('canvas'); c.width=w; c.height=h;
       let ctx=c.getContext('2d'); ctx.drawImage(img,0,0,w,h);
-      c.toBlob(b=>res(b),'image/jpeg',0.82);
+      c.toBlob(b=>res(b),'image/jpeg',0.88);
     };
     img.src=URL.createObjectURL(file);
   });
@@ -202,14 +200,24 @@ async function ocrFile(file){
     form.append('isOverlayRequired','false');
     form.append('scale','true');
     form.append('OCREngine','2');
+    form.append('detectOrientation','true');
     let resp=await fetch('https://api.ocr.space/parse/image',{method:'POST',body:form});
     let j=await resp.json();
     if(j.IsErroredOnProcessing) throw new Error(j.ErrorMessage?.[0]||'OCR Error');
     let txt=j.ParsedResults?.[0]?.ParsedText||'';
-    if(txt.trim().length>3) return txt;
+    if(txt.trim().length>3) return fixBengali(txt);
   }catch(e){ console.log('OCR.space fail, Tesseract:', e.message); }
   let {data:{text}}=await Tesseract.recognize(smallFile,'ben+eng',{tessedit_pageseg_mode:'6'});
-  return text||'';
+  return fixBengali(text||'');
+}
+function fixBengali(t){
+  if(!t) return t;
+  let s=t;
+  s=s.replace(/\s+([।,।])/g,'$1');
+  s=s.replace(/([অ-হ])\s+([া-ৌ])/g,'$1$2');
+  s=s.replace(/[ ]{2,}/g,' ');
+  s=s.split('\n').map(l=>l.trim()).join('\n');
+  return s;
 }
 async function runExtract(){
   let st=document.getElementById('status'), btn=document.getElementById('extractBtn'), prog=document.getElementById('prog'), bar=document.getElementById('progBar');
@@ -218,12 +226,12 @@ async function runExtract(){
   btn.disabled=true; prog.style.display='block'; bar.style.width='20%';
   try{
     if(mode==='any'){
-      st.innerHTML='1টা ছবি থেকে লেখা তোলা হচ্ছে...';
+      st.innerHTML='বাংলা ছবি থেকে লেখা তোলা হচ্ছে...';
       let txt=await ocrFile(myFileAny);
-      document.getElementById('anyText').value=txt.trim();
+      document.getElementById('anyText').value=txt.replace(/^\s+|\s+$/g,'');
       let r=document.getElementById('anyResult'); r.style.display='block'; r.classList.remove('result-anim'); void r.offsetWidth; r.classList.add('result-anim');
-      st.innerHTML='<b>Done.</b> লেখা নিচে আসছে।';
-      saveHistory('Any Photo', txt.slice(0,60));
+      st.innerHTML='<b>Done.</b> বাংলা লেখা ছবির মতোই আসছে।';
+      saveHistory('বাংলা ছবি', txt.slice(0,60));
     } else {
       let combined='';
       if(myFile){ st.innerHTML='Box 1 স্ক্যান হচ্ছে...'; combined+='\n'+await ocrFile(myFile); }
@@ -249,7 +257,7 @@ function extractAddress(text){
 function parseText(text){
   let lines=text.split('\n').map(s=>s.trim()).filter(Boolean);
   let full=lines.join(' ');
-  function clean(s){ return s.replace(/[^\u0980-\u09FFa-zA-Z0-9 \.\-\,]/g,' ').replace(/\s+/g,' ').trim(); }
+  function clean(s){ return s.replace(/[^\u0980-\u09FF\u09E6-\u09EFa-zA-Z0-9 \.\-\,]/g,' ').replace(/\s+/g,' ').trim(); }
   function afterLabelFuzzy(keywords){
     for(let l of lines){
       let low=l.toLowerCase();
@@ -288,14 +296,34 @@ function parseText(text){
   if(dob) document.getElementById('f_dob').value=dob;
   if(nid) document.getElementById('f_nid').value=nid;
 }
-function getAllText(){ return 'নাম (বাংলা): '+document.getElementById('f_nameBn').value+'\nName: '+document.getElementById('f_nameEn').value+'\nবাবা: '+document.getElementById('f_father').value+'\nমা: '+document.getElementById('f_mother').value+'\nDOB: '+document.getElementById('f_dob').value+'\nঠিকানা: '+document.getElementById('f_addr').value+'\nNID: '+document.getElementById('f_nid').value; }
+function getAllText(){
+  let lines=[];
+  let v=(id)=>document.getElementById(id).value.trim();
+  if(v('f_nameBn')) lines.push('নাম: ' + v('f_nameBn'));
+  if(v('f_nameEn')) lines.push('Name: ' + v('f_nameEn'));
+  if(v('f_father')) lines.push('পিতা: ' + v('f_father'));
+  if(v('f_mother')) lines.push('মাতা: ' + v('f_mother'));
+  if(v('f_dob')) lines.push('Date of Birth: ' + v('f_dob'));
+  if(v('f_addr')) lines.push('ঠিকানা: ' + v('f_addr'));
+  if(v('f_nid')) lines.push('ID NO: ' + v('f_nid'));
+  return lines.join('\n');
+}
 function copyOne(id){ navigator.clipboard.writeText(document.getElementById(id).value); document.getElementById('status').innerHTML='<b>Copied.</b>'; }
-function copyAll(){ navigator.clipboard.writeText(getAllText()); document.getElementById('status').innerHTML='<b>All data copied.</b>'; }
-function copyAny(){ navigator.clipboard.writeText(document.getElementById('anyText').value); document.getElementById('status').innerHTML='<b>Text Copied.</b>'; }
+function copyAll(){ navigator.clipboard.writeText(getAllText()); document.getElementById('status').innerHTML='<b>Original Format এ Copied.</b>'; }
+function copyAny(){ navigator.clipboard.writeText(document.getElementById('anyText').value); document.getElementById('status').innerHTML='<b>Original Format এ Copied.</b>'; }
 function shareWhatsApp(){ let t=encodeURIComponent(getAllText()); window.open('https://wa.me/?text='+t,'_blank'); }
 function shareWhatsAppAny(){ let t=encodeURIComponent(document.getElementById('anyText').value); window.open('https://wa.me/?text='+t,'_blank'); }
-function downloadTXT(){ let b=new Blob([getAllText()],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='nid-data.txt'; a.click(); }
-function downloadTXTAny(){ let b=new Blob([document.getElementById('anyText').value],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='extracted-text.txt'; a.click(); }
+function downloadTXT(){
+  let txt='--- NID Data (Original Format) ---\n\n'+getAllText()+'\n\n--- MultiToolPro ---';
+  let b=new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='nid-data-original-format.txt'; a.click();
+}
+function downloadTXTAny(){
+  let raw=document.getElementById('anyText').value;
+  let txt='--- Extracted Text (Original Format) ---\n\n'+raw+'\n\n--- MultiToolPro ---';
+  let b=new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='extracted-text-original-format.txt'; a.click();
+}
 function clearAll(){
   ['f_nameBn','f_nameEn','f_father','f_mother','f_dob','f_nid','f_addr'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('anyText').value='';
