@@ -6,112 +6,130 @@
 <title>NID Data Extractor — MultiToolPro</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
-:root{--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--bg:#f3f4f6;--paper:#fff;--ok:#15803d;--warn:#fef3c7}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:640px;margin:0 auto;padding:16px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NID Data Extractor — MultiToolPro</title>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<style>
-:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc;--paper:#fff;--ok:#059669;--warn-bg:#fffbeb;--warn-line:#fde68a;--wa:#16a34a;--blue:#2563eb}
+@font-face{font-family:'MTP';src:url('fonts/multitoolprofont.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'MTP';src:url('fonts/multitoolprofont-bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'MTP';src:url('fonts/multitoolprofont-bold.woff2') format('woff2');font-weight:800;font-display:swap}
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#eef2ff;--paper:#fff;--ok:#059669;--wa:#16a34a;--blue:#2563eb}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:640px;margin:0 auto;padding:16px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 18px;animation:fadeDown .5s ease both}
-.brand{font-weight:800;font-size:14px;letter-spacing:-.02em}.brand span{color:var(--muted);font-weight:500}
-.back{color:var(--ink);text-decoration:none;font-size:13px;border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:999px;white-space:nowrap;transition:.2s}
-.back:hover{border-color:#cbd5e1;transform:translateY(-1px)}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 1px 3px rgba(15,23,42,.04),0 10px 30px rgba(15,23,42,.04);overflow:hidden;animation:fadeUp .55s cubic-bezier(.22,1,.36,1) both}
-h1{font-size:27px;letter-spacing:-.03em;margin:0;line-height:1.15}
-.sub{color:var(--muted);font-size:14px;line-height:1.65;margin:8px 0 0}
-.trust{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
-.trust span{font-size:12px;font-weight:600;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;padding:5px 10px;border-radius:999px;animation:fadeUp .5s ease both}
-.hint{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:12px;padding:13px 14px;font-size:13px;line-height:1.7;margin-top:16px}
-.modes{display:flex;gap:8px;margin-top:18px;background:#f1f5f9;padding:4px;border-radius:12px}
-.modes button{flex:1;padding:11px;border-radius:9px;font-weight:700;cursor:pointer;border:none;background:transparent;font-size:14px;color:var(--muted);transition:.25s}
-.modes button.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08);transform:scale(1.01)}
-.drop{margin-top:14px;border:1.5px dashed #cbd5e1;border-radius:14px;padding:18px 12px;text-align:center;cursor:pointer;background:#fcfcfc;display:block;transition:.2s}
-.drop:hover{border-color:#94a3b8;background:#f8fafc;transform:translateY(-1px)}
-.drop:active{transform:scale(.99)}
-.drop b{font-size:15px}.drop small{color:var(--muted)}
-#preview,#preview2,#previewAny{width:100%;border-radius:12px;display:none;margin:10px 0;max-height:260px;object-fit:contain;background:#fafafa;border:1px solid var(--line);animation:fadeIn .4s ease both}
-.btn{width:100%;padding:13px;border-radius:11px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid var(--ink);transition:.18s}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP',Inter,system-ui,Arial,sans-serif}
+.wrap{max-width:660px;margin:0 auto;padding:16px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 16px;animation:fadeDown .5s ease both}
+.brand{font-weight:800;font-size:16px;letter-spacing:-.02em}.brand span{color:var(--muted);font-weight:400;font-size:13px}
+.back{color:var(--ink);text-decoration:none;font-size:13px;border:1px solid #fff;background:#fff;padding:8px 13px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.hero{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 55%,#7c3aed 100%);border-radius:20px;padding:22px;color:#fff;box-shadow:0 12px 30px rgba(30,58,138,.28);animation:fadeUp .55s cubic-bezier(.22,1,.36,1) both;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(255,255,255,.25),transparent 70%);border-radius:50%}
+.hero h1{font-weight:800;font-size:28px;letter-spacing:-.03em;margin:0;line-height:1.15;position:relative;z-index:1}
+.hero p{font-size:14px;line-height:1.65;margin:8px 0 0;opacity:.88;position:relative;z-index:1}
+.trust{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1}
+.trust span{font-size:12px;font-weight:700;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);padding:6px 10px;border-radius:999px}
+.card{background:var(--paper);border:1px solid #fff;border-radius:20px;padding:20px;box-shadow:0 8px 30px rgba(15,23,42,.08);margin-top:14px;animation:fadeUp .6s cubic-bezier(.22,1,.36,1) both}
+.hint{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7}
+.modes{display:flex;gap:8px;margin-top:16px;background:#f1f5f9;padding:4px;border-radius:13px}
+.modes button{flex:1;padding:12px;border-radius:10px;font-weight:800;cursor:pointer;border:none;background:transparent;font-size:14px;color:var(--muted);transition:.25s;font-family:'MTP',sans-serif}
+.modes button.active{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.upload-zone{margin-top:16px;border:2px dashed #a78bfa;border-radius:18px;background:linear-gradient(180deg,#faf5ff,#fff);padding:20px 14px;text-align:center;position:relative;overflow:hidden}
+.upload-zone::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 0%,rgba(167,139,250,.18),transparent 50%),radial-gradient(circle at 90% 100%,rgba(249,115,22,.14),transparent 50%)}
+.upload-icon{width:68px;height:68px;margin:0 auto 10px;background:linear-gradient(135deg,#7c3aed,#ec4899);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff;box-shadow:0 8px 20px rgba(124,58,237,.35);position:relative;z-index:1;animation:float 2.8s ease-in-out infinite}
+.upload-zone b{font-weight:800;font-size:18px;position:relative;z-index:1}
+.upload-zone p{color:var(--muted);font-size:13px;margin:6px 0 14px;line-height:1.6;position:relative;z-index:1}
+.up-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+.btn-up{padding:13px 18px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;border:none;font-family:'MTP',sans-serif;transition:.2s}
+.btn-up:active{transform:scale(.97)}
+.btn-gallery{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;box-shadow:0 6px 16px rgba(15,23,42,.25)}
+.btn-camera{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+#preview,#preview2,#previewAny{width:100%;border-radius:14px;display:none;margin:12px 0;max-height:260px;object-fit:contain;background:#fafafa;border:1px solid var(--line);animation:fadeIn .4s ease both}
+.btn{width:100%;padding:14px;border-radius:13px;font-weight:800;font-size:15px;cursor:pointer;border:none;transition:.18s;font-family:'MTP',sans-serif}
 .btn:active{transform:scale(.98)}
-.btn-main{background:var(--ink);color:#fff;position:relative;overflow:hidden}
-.btn-main:hover{background:#1e293b}
+.btn-main{background:linear-gradient(135deg,#f97316,#ec4899);color:#fff;box-shadow:0 8px 20px rgba(236,72,153,.35);font-size:16px;letter-spacing:-.01em}
+.btn-main:hover{filter:brightness(1.05);transform:translateY(-1px)}
 .btn-main:disabled{opacity:.6;cursor:wait}
 .btn-copy{background:#fff;color:var(--ink);padding:10px 14px;width:auto;white-space:nowrap;border:1px solid var(--line);border-radius:10px;font-weight:700;cursor:pointer}
-.btn-copy:hover{border-color:var(--ink)}
-.btn-green{background:var(--ok);border-color:var(--ok);color:#fff;margin-top:12px}
-.btn-ghost{background:#fff;color:var(--ink);margin-top:8px;border-color:var(--line)}
-.btn-wa{background:var(--wa);border-color:var(--wa);color:#fff;margin-top:8px}
-.btn-blue{background:var(--blue);border-color:var(--blue);color:#fff;margin-top:8px}
-#status{text-align:center;font-size:13px;color:var(--muted);margin:12px 0;min-height:18px;word-break:break-word}
+.btn-green{background:var(--ok);color:#fff;margin-top:12px}
+.btn-ghost{background:#fff;color:var(--ink);margin-top:8px;border:1px solid var(--line)}
+.btn-wa{background:var(--wa);color:#fff;margin-top:8px}
+.btn-blue{background:var(--blue);color:#fff;margin-top:8px}
+#status{text-align:center;font-size:13px;color:var(--muted);margin:12px 0;min-height:18px}
 #status b{color:var(--ink)}
-.lbl{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.lbl{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
 .row{display:flex;gap:8px}
-.row input,.row textarea{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:15px;outline:none;background:#fff;font-family:inherit;transition:.2s}
-.row input:focus,.row textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,23,42,.06)}
+.row input,.row textarea{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:15px;outline:none;background:#fff;font-family:inherit}
+.row input:focus,.row textarea:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.12)}
 #anyBox{display:none}
 #anyText{width:100%;min-height:180px;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.7;font-family:inherit;outline:none;resize:vertical}
-#anyText:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,23,42,.06)}
-.hist{margin-top:18px}
-.hist b{font-size:13px}
-.hist-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13px;margin-top:8px;cursor:pointer;background:#fafafa;line-height:1.6;transition:.2s}
-.hist-item:hover{border-color:#cbd5e1;background:#fff;transform:translateY(-1px)}
+.hist{margin-top:18px}.hist b{font-size:13px}
+.hist-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13px;margin-top:8px;background:#fafafa;line-height:1.6}
 .foot{font-size:12px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.6}
-.progress{height:4px;background:#e2e8f0;border-radius:999px;overflow:hidden;display:none;margin-top:10px}
-.progress i{display:block;height:100%;background:var(--ink);width:0%;transition:width .3s ease;position:relative}
-.progress i::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:shimmer 1.2s infinite}
+.progress{height:5px;background:#e2e8f0;border-radius:999px;overflow:hidden;display:none;margin-top:10px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#ec4899,#f97316);width:0%;transition:width .3s ease;position:relative}
+.progress i::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:shimmer 1.1s infinite}
 @keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fadeDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .result-anim{animation:fadeUp .45s cubic-bezier(.22,1,.36,1) both}
-.field-anim{animation:fadeUp .4s ease both}
-.field-anim:nth-child(2){animation-delay:.05s}.field-anim:nth-child(3){animation-delay:.1s}.field-anim:nth-child(4){animation-delay:.15s}.field-anim:nth-child(5){animation-delay:.2s}.field-anim:nth-child(6){animation-delay:.25s}.field-anim:nth-child(7){animation-delay:.3s}
-@media(max-width:480px){.card{padding:18px}h1{font-size:23px}}
+@media(max-width:480px){.hero{padding:18px}.hero h1{font-size:24px}.card{padding:16px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="topbar"><div class="brand">MultiToolPro <span>• Studio Tools</span></div><a class="back" href="index.html">← All Tools</a></div>
-<div class="card">
+<div class="hero">
 <h1>NID Data Extractor</h1>
-<p class="sub">NID / জন্ম সনদ থেকে ডাটা, অথবা যেকোনো ছবি থেকে লেখা — অটো বের করুন।</p>
-<div class="trust"><span>ছবি সার্ভারে সেভ হয় না</span><span>OCR Pro</span><span>Fast & Secure</span></div>
+<p>NID / জন্ম সনদ থেকে ডাটা, অথবা যেকোনো ছবি থেকে লেখা — অটো বের করুন।</p>
+<div class="trust"><span>ছবি সার্ভারে সেভ হয় না</span><span>Fast & Secure</span></div>
+</div>
+<div class="card">
 <div class="hint"><b>ভালো রেজাল্টের জন্য</b><br>1. NID টেবিলে রেখে উপর থেকে সোজা ছবি তুলুন<br>2. আলোতে তুলুন, ছায়া ফেলবেন না<br>3. স্ক্যান হতে 3-8 সেকেন্ড লাগবে</div>
 <div class="modes">
 <button id="modeNid" class="active" onclick="setMode('nid')">NID / Birth Certificate</button>
 <button id="modeAny" onclick="setMode('any')">Any Photo → Text</button>
 </div>
 <div id="nidBox">
-<label class="drop"><b>সামনের ছবি — Camera / Gallery</b><br><small>NID সামনের পাশ • JPG / PNG</small><input type="file" id="inp" accept="image/*" capture="environment" hidden></label>
+<div class="upload-zone">
+<div class="upload-icon">⬆</div>
+<b>সামনের ছবি আপলোড করুন</b>
+<p>NID সামনের পাশ • JPG / PNG<br>Gallery থেকে নিন, অথবা Camera দিয়ে তুলুন</p>
+<div class="up-btns">
+<label class="btn-up btn-gallery" style="display:inline-block;">📁 Gallery থেকে নিন<input type="file" id="inp" accept="image/*" hidden></label>
+<label class="btn-up btn-camera" style="display:inline-block;">📷 Camera দিয়ে তুলুন<input type="file" id="inpCam" accept="image/*" capture="environment" hidden></label>
+</div>
+</div>
 <img id="preview">
-<label class="drop"><b>পেছনের ছবি (ঠিকানার জন্য) — Optional</b><br><small>NID পেছনের পাশ — Batch Mode</small><input type="file" id="inp2" accept="image/*" capture="environment" hidden></label>
+<div class="upload-zone" style="border-color:#fdba74;background:linear-gradient(180deg,#fff7ed,#fff);">
+<div class="upload-icon" style="background:linear-gradient(135deg,#f97316,#eab308);box-shadow:0 8px 20px rgba(249,115,22,.35);">⬆</div>
+<b>পেছনের ছবি (ঠিকানার জন্য) — Optional</b>
+<p>NID পেছনের পাশ — Batch Mode</p>
+<div class="up-btns">
+<label class="btn-up btn-gallery" style="display:inline-block;">📁 Gallery থেকে নিন<input type="file" id="inp2" accept="image/*" hidden></label>
+<label class="btn-up btn-camera" style="display:inline-block;">📷 Camera<input type="file" id="inp2Cam" accept="image/*" capture="environment" hidden></label>
+</div>
+</div>
 <img id="preview2">
 </div>
 <div id="anyBox">
-<label class="drop"><b>যেকোনো ছবি সিলেক্ট করুন</b><br><small>বই, ব্যানার, হাতে লেখা, প্রশ্ন — যেকোনো লেখা</small><input type="file" id="inpAny" accept="image/*" capture="environment" hidden></label>
+<div class="upload-zone">
+<div class="upload-icon">⬆</div>
+<b>যেকোনো ছবি আপলোড করুন</b>
+<p>বই, ব্যানার, হাতে লেখা, প্রশ্ন — যেকোনো লেখা</p>
+<div class="up-btns">
+<label class="btn-up btn-gallery" style="display:inline-block;">📁 Gallery থেকে নিন<input type="file" id="inpAny" accept="image/*" hidden></label>
+<label class="btn-up btn-camera" style="display:inline-block;">📷 Camera দিয়ে তুলুন<input type="file" id="inpAnyCam" accept="image/*" capture="environment" hidden></label>
+</div>
+</div>
 <img id="previewAny">
 </div>
-<button class="btn btn-main" id="extractBtn" onclick="runExtract()">Extract Data</button>
+<button class="btn btn-main" id="extractBtn" onclick="runExtract()" style="margin-top:16px;">✨ Extract Data →</button>
 <div class="progress" id="prog"><i id="progBar"></i></div>
 <p id="status">Ready to scan</p>
 <div id="result" style="display:none">
-<div class="field-anim"><label class="lbl">নাম — বাংলা</label><div class="row"><input id="f_nameBn" placeholder="নাম (বাংলা)"><button class="btn-copy" onclick="copyOne('f_nameBn')">Copy</button></div></div>
-<div class="field-anim"><label class="lbl">Name — English</label><div class="row"><input id="f_nameEn" placeholder="Name (English)"><button class="btn-copy" onclick="copyOne('f_nameEn')">Copy</button></div></div>
-<div class="field-anim"><label class="lbl">বাবার নাম</label><div class="row"><input id="f_father" placeholder="বাবার নাম"><button class="btn-copy" onclick="copyOne('f_father')">Copy</button></div></div>
-<div class="field-anim"><label class="lbl">মায়ের নাম</label><div class="row"><input id="f_mother" placeholder="মায়ের নাম"><button class="btn-copy" onclick="copyOne('f_mother')">Copy</button></div></div>
-<div class="field-anim"><label class="lbl">জন্ম তারিখ</label><div class="row"><input id="f_dob" placeholder="যেমন: 14 Mar 1943"><button class="btn-copy" onclick="copyOne('f_dob')">Copy</button></div></div>
-<div class="field-anim"><label class="lbl">ঠিকানা</label><div class="row"><textarea id="f_addr" rows="2" placeholder="ঠিকানা (পেছনের ছবি থেকে)"></textarea><button class="btn-copy" onclick="copyOne('f_addr')">Copy</button></div></div>
-<div class="field-anim"><label class="lbl">NID / Birth No.</label><div class="row"><input id="f_nid" placeholder="10 / 13 / 17 Digit"><button class="btn-copy" onclick="copyOne('f_nid')">Copy</button></div></div>
+<label class="lbl">নাম — বাংলা</label><div class="row"><input id="f_nameBn" placeholder="নাম (বাংলা)"><button class="btn-copy" onclick="copyOne('f_nameBn')">Copy</button></div>
+<label class="lbl">Name — English</label><div class="row"><input id="f_nameEn" placeholder="Name (English)"><button class="btn-copy" onclick="copyOne('f_nameEn')">Copy</button></div>
+<label class="lbl">বাবার নাম</label><div class="row"><input id="f_father" placeholder="বাবার নাম"><button class="btn-copy" onclick="copyOne('f_father')">Copy</button></div>
+<label class="lbl">মায়ের নাম</label><div class="row"><input id="f_mother" placeholder="মায়ের নাম"><button class="btn-copy" onclick="copyOne('f_mother')">Copy</button></div>
+<label class="lbl">জন্ম তারিখ</label><div class="row"><input id="f_dob" placeholder="যেমন: 14 Mar 1943"><button class="btn-copy" onclick="copyOne('f_dob')">Copy</button></div>
+<label class="lbl">ঠিকানা</label><div class="row"><textarea id="f_addr" rows="2" placeholder="ঠিকানা (পেছনের ছবি থেকে)"></textarea><button class="btn-copy" onclick="copyOne('f_addr')">Copy</button></div>
+<label class="lbl">NID / Birth No.</label><div class="row"><input id="f_nid" placeholder="10 / 13 / 17 Digit"><button class="btn-copy" onclick="copyOne('f_nid')">Copy</button></div>
 <button class="btn btn-green" onclick="copyAll()">Copy All Data</button>
 <button class="btn btn-wa" onclick="shareWhatsApp()">WhatsApp এ পাঠান</button>
 <button class="btn btn-blue" onclick="downloadTXT()">Download TXT</button>
@@ -128,7 +146,7 @@ h1{font-size:27px;letter-spacing:-.03em;margin:0;line-height:1.15}
 </div>
 <div class="hist" id="histBox" style="display:none"><b>Recent History — শেষ ৫টা</b><div id="histList"></div></div>
 </div>
-<p class="foot">নিজের বা অনুমতি নিয়ে অন্যের ডকুমেন্ট ব্যবহার করুন।<br>MultiToolPro — OCR Pro Powered</p>
+<p class="foot">নিজের বা অনুমতি নিয়ে অন্যের ডকুমেন্ট ব্যবহার করুন।<br>MultiToolPro</p>
 </div>
 <script>
 const OCR_API_KEY = 'K8345182998005988957';
@@ -143,11 +161,15 @@ function setMode(m){
   document.getElementById('result').style.display='none';
   document.getElementById('anyResult').style.display='none';
   document.getElementById('status').innerText=m==='nid'?'NID Mode — সামনে + পেছনে ছবি দিন':'Any Photo Mode — যেকোনো ছবি দিন';
-  document.getElementById('extractBtn').innerText=m==='nid'?'Extract Data':'Extract Text';
+  document.getElementById('extractBtn').innerText=m==='nid'?'✨ Extract Data →':'✨ Extract Text →';
 }
-document.getElementById('inp').addEventListener('change',e=>{ myFile=e.target.files[0]; if(!myFile) return; let img=document.getElementById('preview'); img.src=URL.createObjectURL(myFile); img.style.display='block'; document.getElementById('status').innerHTML='সামনের ছবি Ready — <b>Extract</b> চাপুন'; });
-document.getElementById('inp2').addEventListener('change',e=>{ myFile2=e.target.files[0]; if(!myFile2) return; let img=document.getElementById('preview2'); img.src=URL.createObjectURL(myFile2); img.style.display='block'; document.getElementById('status').innerHTML='পেছনের ছবিও Ready — Batch Mode চালু'; });
-document.getElementById('inpAny').addEventListener('change',e=>{ myFileAny=e.target.files[0]; if(!myFileAny) return; let img=document.getElementById('previewAny'); img.src=URL.createObjectURL(myFileAny); img.style.display='block'; document.getElementById('status').innerHTML='ছবি Ready — <b>Extract Text</b> চাপুন'; });
+function bindFile(id, cb){ document.getElementById(id).addEventListener('change',e=>{ let f=e.target.files[0]; if(f) cb(f); }); }
+bindFile('inp', f=>{ myFile=f; let img=document.getElementById('preview'); img.src=URL.createObjectURL(f); img.style.display='block'; document.getElementById('status').innerHTML='সামনের ছবি Ready — <b>Extract</b> চাপুন'; });
+bindFile('inpCam', f=>{ myFile=f; let img=document.getElementById('preview'); img.src=URL.createObjectURL(f); img.style.display='block'; document.getElementById('status').innerHTML='Camera ছবি Ready — <b>Extract</b> চাপুন'; });
+bindFile('inp2', f=>{ myFile2=f; let img=document.getElementById('preview2'); img.src=URL.createObjectURL(f); img.style.display='block'; document.getElementById('status').innerHTML='পেছনের ছবিও Ready — Batch Mode চালু'; });
+bindFile('inp2Cam', f=>{ myFile2=f; let img=document.getElementById('preview2'); img.src=URL.createObjectURL(f); img.style.display='block'; document.getElementById('status').innerHTML='পেছনের ছবিও Ready — Batch Mode চালু'; });
+bindFile('inpAny', f=>{ myFileAny=f; let img=document.getElementById('previewAny'); img.src=URL.createObjectURL(f); img.style.display='block'; document.getElementById('status').innerHTML='ছবি Ready — <b>Extract Text</b> চাপুন'; });
+bindFile('inpAnyCam', f=>{ myFileAny=f; let img=document.getElementById('previewAny'); img.src=URL.createObjectURL(f); img.style.display='block'; document.getElementById('status').innerHTML='ছবি Ready — <b>Extract Text</b> চাপুন'; });
 async function ocrFile(file){
   try{
     let form=new FormData(); form.append('file',file); form.append('apikey',OCR_API_KEY); form.append('language','ben'); form.append('isOverlayRequired','false'); form.append('scale','true'); form.append('OCREngine','2');
@@ -166,14 +188,14 @@ async function runExtract(){
   btn.disabled=true; prog.style.display='block'; bar.style.width='20%';
   try{
     if(mode==='any'){
-      st.innerHTML='OCR Pro দিয়ে লেখা তোলা হচ্ছে...';
+      st.innerHTML='লেখা তোলা হচ্ছে...';
       let txt=await ocrFile(myFileAny);
       document.getElementById('anyText').value=txt.trim();
       let r=document.getElementById('anyResult'); r.style.display='block'; r.classList.remove('result-anim'); void r.offsetWidth; r.classList.add('result-anim');
       st.innerHTML='<b>Done.</b> লেখা নিচে আসছে।';
       saveHistory('Any Photo', txt.slice(0,60));
     } else {
-      st.innerHTML='OCR Pro দিয়ে সামনের ছবি স্ক্যান হচ্ছে...';
+      st.innerHTML='সামনের ছবি স্ক্যান হচ্ছে...';
       let txt1=await ocrFile(myFile);
       parseText(txt1);
       if(myFile2){
@@ -183,7 +205,7 @@ async function runExtract(){
         if(addr) document.getElementById('f_addr').value=addr;
       }
       let r=document.getElementById('result'); r.style.display='block'; r.classList.remove('result-anim'); void r.offsetWidth; r.classList.add('result-anim');
-      st.innerHTML='<b>Done with OCR Pro.</b> ভুল থাকলে ঠিক করে নিন।';
+      st.innerHTML='<b>Done.</b> ভুল থাকলে ঠিক করে নিন।';
       let nm=document.getElementById('f_nameEn').value||document.getElementById('f_nameBn').value||'NID';
       saveHistory(nm, document.getElementById('f_nid').value||'');
     }
