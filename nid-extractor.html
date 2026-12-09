@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NID Data Extractor - MultiToolPro</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial,sans-serif}
+body{margin:0;background:#f1f5f9;padding:15px}
+.top{max-width:650px;margin:0 auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+h1{font-size:22px;margin:0 0 5px}
+.sub{font-size:13px;color:#64748b;margin-bottom:15px}
+.upload{border:2px dashed #4f46e5;border-radius:12px;padding:20px;text-align:center;cursor:pointer;background:#eef2ff;display:block}
+.upload b{font-size:16px}
+#preview{width:100%;border-radius:10px;display:none;margin:12px 0;max-height:300px;object-fit:contain;background:#f8fafc}
+.btn{width:100%;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}
+.btn-main{background:#4f46e5;color:#fff}
+.btn-green{background:#16a34a;color:#fff;margin-top:10px}
+.btn-gray{background:#e5e7eb;color:#111;margin-top:8px}
+#status{text-align:center;font-size:13px;margin:10px 0}
+.field{display:flex;gap:6px;margin:8px 0}
+.field input{flex:1;padding:10px;border:1px solid #ddd;border-radius:8px}
+.field button{padding:10px 14px;border:none;background:#0f172a;color:#fff;border-radius:8px;cursor:pointer}
+details{margin-top:12px}
+pre{white-space:pre-wrap;background:#f8fafc;padding:10px;border-radius:8px;font-size:12px}
+.note{font-size:12px;color:#64748b;text-align:center;margin-top:12px}
+.back{display:block;text-align:center;margin-top:15px;color:#4f46e5;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="top">
+<h1>🪪 NID Data Extractor</h1>
+<p class="sub">ছবি থেকে NID / জন্ম সনদের ডাটা অটো বের করুন • 100% Client-Side, ছবি কোথাও আপলোড হয় না</p>
+
+<label class="upload">📷 NID / জন্ম সনদের ছবি সিলেক্ট করুন<br><small>Tap to Upload • JPG / PNG</small>
+<input type="file" id="inp" accept="image/*" hidden>
+</label>
+<img id="preview">
+<button class="btn btn-main" onclick="runExtract()">✨ Extract Data</button>
+<p id="status">Ready to scan...</p>
+
+<div id="result" style="display:none">
+<div class="field"><input id="f_nameBn" placeholder="নাম (বাংলা)" readonly><button onclick="copyOne('f_nameBn')">Copy</button></div>
+<div class="field"><input id="f_nameEn" placeholder="Name (English)" readonly><button onclick="copyOne('f_nameEn')">Copy</button></div>
+<div class="field"><input id="f_father" placeholder="বাবার নাম" readonly><button onclick="copyOne('f_father')">Copy</button></div>
+<div class="field"><input id="f_mother" placeholder="মায়ের নাম" readonly><button onclick="copyOne('f_mother')">Copy</button></div>
+<div class="field"><input id="f_dob" placeholder="জন্ম তারিখ" readonly><button onclick="copyOne('f_dob')">Copy</button></div>
+<div class="field"><input id="f_nid" placeholder="NID / Birth No." readonly><button onclick="copyOne('f_nid')">Copy</button></div>
+<button class="btn btn-green" onclick="copyAll()">📋 Copy All Data</button>
+<button class="btn btn-gray" onclick="clearAll()">Clear</button>
+</div>
+
+<details><summary style="font-size:12px;cursor:pointer;">Raw OCR Text দেখুন</summary><pre id="raw"></pre></details>
+<p class="note">⚠️ নিজের বা অনুমতি নিয়ে অন্যের ডকুমেন্ট ব্যবহার করুন। ছবি আপনার ব্রাউজারেই থাকে।</p>
+<a class="back" href="index.html">← Back to MultiToolPro</a>
+</div>
+
+<script>
+let myFile=null;
+document.getElementById('inp').addEventListener('change',e=>{
+  myFile=e.target.files[0]; if(!myFile) return;
+  let url=URL.createObjectURL(myFile);
+  let img=document.getElementById('preview'); img.src=url; img.style.display='block';
+  document.getElementById('status').innerText='Image ready. Now press Extract Data';
+});
+async function runExtract(){
+  if(!myFile){ alert('আগে ছবি সিলেক্ট করুন'); return; }
+  let st=document.getElementById('status');
+  st.innerText='⏳ Scanning... প্রথমবার একটু সময় লাগতে পারে...';
+  try{
+    let {data:{text}}=await Tesseract.recognize(myFile,'ben+eng',{logger:m=>{if(m.status==='recognizing text') st.innerText='Scanning... '+Math.round(m.progress*100)+'%';}});
+    document.getElementById('raw').innerText=text;
+    parseText(text);
+    document.getElementById('result').style.display='block';
+    st.innerText='✅ Done! ভুল থাকলে Raw Text থেকে ঠিক করে নিন';
+  }catch(e){ st.innerText='❌ Error: '+e.message; }
+}
+function parseText(text){
+  let lines=text.split('\n').map(s=>s.replace(/[:：|]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  let full=lines.join(' ');
+  let nid=''; let m1=full.match(/\b(\d{17}|\d{10})\b/); if(m1) nid=m1[1];
+  if(!nid){ let sp=full.match(/(\d[\d\s]{8,20}\d)/); if(sp){ let d=sp[1].replace(/\D/g,''); if(d.length===10||d.length===17) nid=d; } }
+  let dob=''; let dm=full.match(/(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{4})/); if(dm) dob=dm[1];
+  function findAfter(kws){
+    for(let i=0;i<lines.length;i++){ for(let k of kws){ if(lines[i].toLowerCase().includes(k.toLowerCase())){
+      let v=lines[i].split(' ').slice(1).join(' ').trim(); if(v.length>2) return v; if(lines[i+1]) return lines[i+1];
+    }}}
+    return '';
+  }
+  let nameBn=findAfter(['নাম','Name']);
+  let father=findAfter(['পিতার নাম','পিতা','Father']);
+  let mother=findAfter(['মাতার নাম','মাতা','Mother']);
+  let nameEn=''; for(let l of lines){ if(/^[A-Z][A-Z \.]{5,}$/.test(l) && !l.includes('BANGLADESH') && !l.includes('NATIONAL')){ nameEn=l; break; } }
+  document.getElementById('f_nameBn').value=nameBn;
+  document.getElementById('f_nameEn').value=nameEn;
+  document.getElementById('f_father').value=father;
+  document.getElementById('f_mother').value=mother;
+  document.getElementById('f_dob').value=dob;
+  document.getElementById('f_nid').value=nid;
+}
+function copyOne(id){ let el=document.getElementById(id); navigator.clipboard.writeText(el.value); alert('Copied ✓'); }
+function copyAll(){
+  let t='Name: '+document.getElementById('f_nameBn').value+'\nName (EN): '+document.getElementById('f_nameEn').value+'\nFather: '+document.getElementById('f_father').value+'\nMother: '+document.getElementById('f_mother').value+'\nDOB: '+document.getElementById('f_dob').value+'\nNID: '+document.getElementById('f_nid').value;
+  navigator.clipboard.writeText(t); alert('All Data Copied ✓');
+}
+function clearAll(){
+  ['f_nameBn','f_nameEn','f_father','f_mother','f_dob','f_nid'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('raw').innerText=''; document.getElementById('result').style.display='none';
+  document.getElementById('preview').style.display='none'; myFile=null;
+  document.getElementById('status').innerText='Ready to scan...';
+}
+</script>
+</body>
+</html>
