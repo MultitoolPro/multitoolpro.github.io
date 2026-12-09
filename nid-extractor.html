@@ -48,8 +48,8 @@ pre{white-space:pre-wrap;background:#f9fafb;border:1px solid var(--line);padding
 <div class="topbar"><div class="brand">MultiToolPro <span>• Studio Tools</span></div><a class="back" href="index.html">← All Tools</a></div>
 <div class="card">
 <h1>NID Data Extractor</h1>
-<p class="sub">NID / জন্ম সনদের ছবি থেকে নাম, বাবা-মায়ের নাম, জন্ম তারিখ ও নম্বর অটো বের করুন। ছবি সুরক্ষিতভাবে প্রসেস করা হয়।</p>
-<div class="hint"><b>ভালো রেজাল্টের জন্য</b><br>1. NID টেবিলে রেখে উপর থেকে সোজা ছবি তুলুন<br>2. আলোতে তুলুন, ছায়া ফেলবেন না<br>3. Gemini Pro দিয়ে স্ক্যান হবে — 2-5 সেকেন্ড লাগবে</div>
+<p class="sub">NID / জন্ম সনদের ছবি থেকে নাম, বাবা-মায়ের নাম, জন্ম তারিখ ও নম্বর অটো বের করুন।</p>
+<div class="hint"><b>ভালো রেজাল্টের জন্য</b><br>1. NID টেবিলে রেখে উপর থেকে সোজা ছবি তুলুন<br>2. আলোতে তুলুন, ছায়া ফেলবেন না<br>3. OCR Pro দিয়ে স্ক্যান হবে — 3-8 সেকেন্ড লাগবে</div>
 <label class="drop"><b>ছবি সিলেক্ট করুন</b><br><small>NID / জন্ম সনদ • JPG / PNG</small><input type="file" id="inp" accept="image/*" hidden></label>
 <img id="preview">
 <button class="btn btn-main" id="extractBtn" onclick="runExtract()">Extract Data</button>
@@ -66,12 +66,12 @@ pre{white-space:pre-wrap;background:#f9fafb;border:1px solid var(--line);padding
 <button class="btn btn-ghost" onclick="clearAll()">Clear</button>
 <p style="font-size:12px;color:var(--muted);margin:10px 0 0;">ভুল থাকলে উপরে হাতে ঠিক করে নিন, তারপর Copy করুন।</p>
 </div>
-<details><summary>Raw Result দেখুন</summary><pre id="raw"></pre></details>
+<details><summary>Raw OCR Text দেখুন</summary><pre id="raw"></pre></details>
 </div>
-<p class="foot">নিজের বা অনুমতি নিয়ে অন্যের ডকুমেন্ট ব্যবহার করুন।<br>MultiToolPro — Secure AI Powered</p>
+<p class="foot">নিজের বা অনুমতি নিয়ে অন্যের ডকুমেন্ট ব্যবহার করুন।<br>MultiToolPro — OCR Pro Powered</p>
 </div>
 <script>
-const WORKER_URL = 'https://nid-proxy.TUMAR-NAME.workers.dev'; // <-- ★★★ এখানে তোমার Worker লিংক বসাও ★★★
+const OCR_API_KEY = 'K8345182998005988957';
 let myFile=null;
 document.getElementById('inp').addEventListener('change',e=>{
   myFile=e.target.files[0]; if(!myFile) return;
@@ -79,24 +79,21 @@ document.getElementById('inp').addEventListener('change',e=>{
   let img=document.getElementById('preview'); img.src=url; img.style.display='block';
   document.getElementById('status').innerHTML='Image ready — <b>Extract Data</b> চাপুন';
 });
-async function fileToBase64(file){
-  return new Promise(res=>{ let r=new FileReader(); r.onload=()=>res(r.result.split(',')[1]); r.readAsDataURL(file); });
-}
-async function runGeminiViaWorker(file){
-  let base64=await fileToBase64(file);
-  let resp=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:base64,mime:file.type||'image/jpeg'})});
-  if(!resp.ok) throw new Error('Worker error '+resp.status);
-  let d=await resp.json();
-  if(d.error) throw new Error(d.error);
-  document.getElementById('f_nameBn').value=d.nameBn||'';
-  document.getElementById('f_nameEn').value=d.nameEn||'';
-  document.getElementById('f_father').value=d.father||'';
-  document.getElementById('f_mother').value=d.mother||'';
-  document.getElementById('f_dob').value=d.dob||'';
-  document.getElementById('f_nid').value=d.nid||'';
-  document.getElementById('raw').innerText=JSON.stringify(d,null,2);
-  // অন্তত একটা ফিল্ড পাইলে সাকসেস ধরো
-  if(d.nameBn||d.nameEn||d.nid) return true;
+async function runOCRspace(file){
+  let form=new FormData();
+  form.append('file', file);
+  form.append('apikey', OCR_API_KEY);
+  form.append('language', 'ben');
+  form.append('isOverlayRequired', 'false');
+  form.append('scale', 'true');
+  form.append('OCREngine', '2');
+  let resp=await fetch('https://api.ocr.space/parse/image',{method:'POST',body:form});
+  let j=await resp.json();
+  if(j.IsErroredOnProcessing) throw new Error(j.ErrorMessage?.[0]||'OCR Error');
+  let txt=j.ParsedResults?.[0]?.ParsedText||'';
+  document.getElementById('raw').innerText=txt;
+  parseText(txt);
+  if(document.getElementById('f_nid').value || document.getElementById('f_nameEn').value || document.getElementById('f_nameBn').value) return true;
   return false;
 }
 async function preprocessImage(file){
@@ -125,21 +122,15 @@ async function runExtract(){
   let prog=document.getElementById('prog'), bar=document.getElementById('progBar');
   btn.disabled=true; prog.style.display='block'; bar.style.width='20%';
   try{
-    // STEP 1: Gemini via Worker
-    if(WORKER_URL && !WORKER_URL.includes('TUMAR-NAME')){
-      st.innerHTML='✨ Gemini Pro দিয়ে স্ক্যান হচ্ছে...';
-      try{
-        let ok=await runGeminiViaWorker(myFile);
-        if(ok){
-          document.getElementById('result').style.display='block';
-          st.innerHTML='<b>Done with Gemini Pro.</b> ভুল থাকলে ঠিক করে নিন।';
-          btn.disabled=false; prog.style.display='none'; return;
-        }
-      }catch(e){ st.innerHTML='Gemini ফেল করছে, Free Mode এ যাচ্ছি...'; }
-    } else {
-      st.innerHTML='⚠️ Worker URL বসানো হয়নি, Free Mode চলছে...';
-    }
-    // STEP 2: Fallback Tesseract
+    st.innerHTML='✨ OCR Pro দিয়ে স্ক্যান হচ্ছে...';
+    try{
+      let ok=await runOCRspace(myFile);
+      if(ok){
+        document.getElementById('result').style.display='block';
+        st.innerHTML='<b>Done with OCR Pro.</b> ভুল থাকলে ঠিক করে নিন।';
+        btn.disabled=false; prog.style.display='none'; return;
+      }
+    }catch(e){ st.innerHTML='OCR Pro ফেল করছে, Free Mode এ যাচ্ছি... ('+e.message+')'; }
     bar.style.width='40%';
     let clean=await preprocessImage(myFile);
     st.innerHTML='Scanning... <b>Free Mode</b>';
