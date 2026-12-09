@@ -4,14 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NID Data Extractor — MultiToolPro</title>
+<!-- UPDATED: 2 Box + Smart Merge + Scan Icon + MTP Font + Compress Fix -->
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap');
 @font-face{font-family:'MTP';src:url('fonts/multitoolprofont.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'MTP';src:url('fonts/multitoolprofont-bold.woff2') format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'MTP';src:url('fonts/multitoolprofont-bold.woff2') format('woff2');font-weight:800;font-display:swap}
 :root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#eef2ff;--paper:#fff;--ok:#059669;--wa:#16a34a;--blue:#2563eb}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP',Inter,system-ui,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP','Hind Siliguri',sans-serif}
 .wrap{max-width:660px;margin:0 auto;padding:16px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 16px;animation:fadeDown .5s ease both}
 .brand{font-weight:800;font-size:16px;letter-spacing:-.02em}.brand span{color:var(--muted);font-weight:400;font-size:13px}
@@ -27,12 +29,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP',Inter,syst
 .modes{display:flex;gap:8px;margin-top:16px;background:#f1f5f9;padding:4px;border-radius:13px}
 .modes button{flex:1;padding:12px;border-radius:10px;font-weight:800;cursor:pointer;border:none;background:transparent;font-size:14px;color:var(--muted);transition:.25s;font-family:'MTP',sans-serif}
 .modes button.active{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.1)}
-.person-head{display:flex;justify-content:space-between;align-items:center;margin:18px 0 4px}
-.person-head b{font-weight:800;font-size:15px}
-.person-head span{font-size:12px;color:var(--muted);font-weight:700;background:#f1f5f9;padding:5px 9px;border-radius:999px}
-.person-head.p2{margin-top:22px}
-.person-head.p2 b{color:#7c3aed}
-.upload-zone{margin-top:12px;border:2px dashed #a78bfa;border-radius:18px;background:linear-gradient(180deg,#faf5ff,#fff);padding:18px 14px;text-align:center;position:relative;overflow:hidden}
+.upload-zone{margin-top:14px;border:2px dashed #a78bfa;border-radius:18px;background:linear-gradient(180deg,#faf5ff,#fff);padding:20px 14px;text-align:center;position:relative;overflow:hidden}
 .upload-zone::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 0%,rgba(167,139,250,.18),transparent 50%),radial-gradient(circle at 90% 100%,rgba(249,115,22,.14),transparent 50%)}
 .upload-zone.orange{border-color:#fdba74;background:linear-gradient(180deg,#fff7ed,#fff)}
 .upload-icon{width:60px;height:60px;margin:0 auto 10px;background:linear-gradient(135deg,#7c3aed,#ec4899);border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 20px rgba(124,58,237,.35);position:relative;z-index:1;animation:float 2.8s ease-in-out infinite}
@@ -44,7 +41,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP',Inter,syst
 .btn-up:active{transform:scale(.97)}
 .btn-gallery{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;box-shadow:0 6px 16px rgba(15,23,42,.25)}
 .btn-camera{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
-#preview,#preview2,#preview3,#preview4,#previewAny{width:100%;border-radius:14px;display:none;margin:10px 0;max-height:240px;object-fit:contain;background:#fafafa;border:1px solid var(--line);animation:fadeIn .4s ease both}
+#preview,#preview2,#previewAny{width:100%;border-radius:14px;display:none;margin:10px 0;max-height:240px;object-fit:contain;background:#fafafa;border:1px solid var(--line);animation:fadeIn .4s ease both}
 .btn{width:100%;padding:14px;border-radius:13px;font-weight:800;font-size:15px;cursor:pointer;border:none;transition:.18s;font-family:'MTP',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn:active{transform:scale(.98)}
 .btn-main{background:linear-gradient(135deg,#f97316,#ec4899);color:#fff;box-shadow:0 8px 20px rgba(236,72,153,.35);font-size:16px}
@@ -63,9 +60,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP',Inter,syst
 .row input:focus,.row textarea:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.12)}
 #anyBox{display:none}
 #anyText{width:100%;min-height:180px;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.7;font-family:inherit;outline:none;resize:vertical}
-.result-card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;background:#fcfcff}
-.result-card.p2{border-color:#ddd6fe;background:#faf5ff}
-.result-card h3{margin:0 0 4px;font-size:16px;font-weight:800}
 .hist{margin-top:18px}.hist b{font-size:13px}
 .hist-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13px;margin-top:8px;background:#fafafa;line-height:1.6}
 .foot{font-size:12px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.6}
@@ -86,22 +80,20 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP',Inter,syst
 <div class="topbar"><div class="brand">MultiToolPro <span>• Studio Tools</span></div><a class="back" href="index.html">← All Tools</a></div>
 <div class="hero">
 <h1>NID Data Extractor</h1>
-<p>1টা ছবি হোক বা 2টা NID — যা দিবেন তাই Extract হবে।</p>
+<p>NID এর সামনে / পেছনে — যেকোনো 1টা বা 2টা ছবি দিলেই ডাটা আসবে।</p>
 <div class="trust"><span>ছবি সার্ভারে সেভ হয় না</span><span>Fast & Secure</span></div>
 </div>
 <div class="card">
-<div class="hint"><b>ভালো রেজাল্টের জন্য</b><br>1. NID টেবিলে রেখে উপর থেকে সোজা ছবি তুলুন<br>2. আলোতে তুলুন, ছায়া ফেলবেন না<br>3. 1টা NID হলে Person 1 দিলেই হবে, 2টা NID হলে Person 2 ও দিন</div>
+<div class="hint"><b>ভালো রেজাল্টের জন্য</b><br>1. NID টেবিলে রেখে উপর থেকে সোজা ছবি তুলুন<br>2. আলোতে তুলুন, ছায়া ফেলবেন না<br>3. 1টা ছবি দিলেও হবে, 2টা দিলে আরো ভালো আসবে</div>
 <div class="modes">
 <button id="modeNid" class="active" onclick="setMode('nid')">NID / Birth Certificate</button>
 <button id="modeAny" onclick="setMode('any')">Any Photo → Text</button>
 </div>
-
 <div id="nidBox">
-<div class="person-head"><b>Person 1 — NID ১</b><span>Must</span></div>
 <div class="upload-zone">
-<div class="upload-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
-<b>Person 1 — সামনের ছবি</b>
-<p>NID সামনের পাশ • JPG / PNG</p>
+<div class="upload-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+<b>Box 1 — NID ছবি 1</b>
+<p>সামনে বা পেছনে — যেকোনো একটা</p>
 <div class="up-btns">
 <label class="btn-up btn-gallery">Gallery থেকে নিন<input type="file" id="inp" accept="image/*" hidden></label>
 <label class="btn-up btn-camera">Camera<input type="file" id="inpCam" accept="image/*" capture="environment" hidden></label>
@@ -109,42 +101,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP',Inter,syst
 </div>
 <img id="preview">
 <div class="upload-zone orange">
-<div class="upload-icon orange"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
-<b>Person 1 — পেছনের ছবি (Optional)</b>
-<p>ঠিকানার জন্য</p>
+<div class="upload-icon orange"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+<b>Box 2 — NID ছবি 2 (Optional)</b>
+<p>বাকি পাশটা থাকলে দিন, না থাকলেও হবে</p>
 <div class="up-btns">
 <label class="btn-up btn-gallery">Gallery<input type="file" id="inp2" accept="image/*" hidden></label>
 <label class="btn-up btn-camera">Camera<input type="file" id="inp2Cam" accept="image/*" capture="environment" hidden></label>
 </div>
 </div>
 <img id="preview2">
-
-<div class="person-head p2"><b>Person 2 — NID ২</b><span>Optional — 2টা NID হলে দিন</span></div>
-<div class="upload-zone">
-<div class="upload-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
-<b>Person 2 — সামনের ছবি</b>
-<p>2য় NID সামনের পাশ</p>
-<div class="up-btns">
-<label class="btn-up btn-gallery">Gallery থেকে নিন<input type="file" id="inp3" accept="image/*" hidden></label>
-<label class="btn-up btn-camera">Camera<input type="file" id="inp3Cam" accept="image/*" capture="environment" hidden></label>
 </div>
-</div>
-<img id="preview3">
-<div class="upload-zone orange">
-<div class="upload-icon orange"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
-<b>Person 2 — পেছনের ছবি (Optional)</b>
-<p>2য় NID ঠিকানার জন্য</p>
-<div class="up-btns">
-<label class="btn-up btn-gallery">Gallery<input type="file" id="inp4" accept="image/*" hidden></label>
-<label class="btn-up btn-camera">Camera<input type="file" id="inp4Cam" accept="image/*" capture="environment" hidden></label>
-</div>
-</div>
-<img id="preview4">
-</div>
-
 <div id="anyBox">
 <div class="upload-zone">
-<div class="upload-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+<div class="upload-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
 <b>যেকোনো 1টা ছবি আপলোড করুন</b>
 <p>বই, ব্যানার, হাতে লেখা, প্রশ্ন — যেকোনো লেখা</p>
 <div class="up-btns">
@@ -154,41 +123,23 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP',Inter,syst
 </div>
 <img id="previewAny">
 </div>
-
-<button class="btn btn-main" id="extractBtn" onclick="runExtract()" style="margin-top:18px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><line x1="12" y1="3" x2="12" y2="21"/><circle cx="12" cy="12" r="2" fill="white"/></svg> Extract Data</button>
+<button class="btn btn-main" id="extractBtn" onclick="runExtract()" style="margin-top:18px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="3" y1="12" x2="21" y2="12"/></svg> Extract Data</button>
 <div class="progress" id="prog"><i id="progBar"></i></div>
 <p id="status">Ready to scan</p>
-
 <div id="result" style="display:none">
-<div class="result-card">
-<h3>Person 1 — Result</h3>
 <label class="lbl">নাম — বাংলা</label><div class="row"><input id="f_nameBn" placeholder="নাম (বাংলা)"><button class="btn-copy" onclick="copyOne('f_nameBn')">Copy</button></div>
 <label class="lbl">Name — English</label><div class="row"><input id="f_nameEn" placeholder="Name (English)"><button class="btn-copy" onclick="copyOne('f_nameEn')">Copy</button></div>
 <label class="lbl">বাবার নাম</label><div class="row"><input id="f_father" placeholder="বাবার নাম"><button class="btn-copy" onclick="copyOne('f_father')">Copy</button></div>
 <label class="lbl">মায়ের নাম</label><div class="row"><input id="f_mother" placeholder="মায়ের নাম"><button class="btn-copy" onclick="copyOne('f_mother')">Copy</button></div>
 <label class="lbl">জন্ম তারিখ</label><div class="row"><input id="f_dob" placeholder="যেমন: 14 Mar 1943"><button class="btn-copy" onclick="copyOne('f_dob')">Copy</button></div>
-<label class="lbl">ঠিকানা</label><div class="row"><textarea id="f_addr" rows="2" placeholder="ঠিকানা (পেছনের ছবি থেকে)"></textarea><button class="btn-copy" onclick="copyOne('f_addr')">Copy</button></div>
+<label class="lbl">ঠিকানা</label><div class="row"><textarea id="f_addr" rows="2" placeholder="ঠিকানা"></textarea><button class="btn-copy" onclick="copyOne('f_addr')">Copy</button></div>
 <label class="lbl">NID / Birth No.</label><div class="row"><input id="f_nid" placeholder="10 / 13 / 17 Digit"><button class="btn-copy" onclick="copyOne('f_nid')">Copy</button></div>
-</div>
-
-<div class="result-card p2" id="result2" style="display:none">
-<h3>Person 2 — Result</h3>
-<label class="lbl">নাম — বাংলা</label><div class="row"><input id="f2_nameBn" placeholder="নাম (বাংলা)"><button class="btn-copy" onclick="copyOne('f2_nameBn')">Copy</button></div>
-<label class="lbl">Name — English</label><div class="row"><input id="f2_nameEn" placeholder="Name (English)"><button class="btn-copy" onclick="copyOne('f2_nameEn')">Copy</button></div>
-<label class="lbl">বাবার নাম</label><div class="row"><input id="f2_father" placeholder="বাবার নাম"><button class="btn-copy" onclick="copyOne('f2_father')">Copy</button></div>
-<label class="lbl">মায়ের নাম</label><div class="row"><input id="f2_mother" placeholder="মায়ের নাম"><button class="btn-copy" onclick="copyOne('f2_mother')">Copy</button></div>
-<label class="lbl">জন্ম তারিখ</label><div class="row"><input id="f2_dob" placeholder="যেমন: 14 Mar 1943"><button class="btn-copy" onclick="copyOne('f2_dob')">Copy</button></div>
-<label class="lbl">ঠিকানা</label><div class="row"><textarea id="f2_addr" rows="2" placeholder="ঠিকানা (পেছনের ছবি থেকে)"></textarea><button class="btn-copy" onclick="copyOne('f2_addr')">Copy</button></div>
-<label class="lbl">NID / Birth No.</label><div class="row"><input id="f2_nid" placeholder="10 / 13 / 17 Digit"><button class="btn-copy" onclick="copyOne('f2_nid')">Copy</button></div>
-</div>
-
 <button class="btn btn-green" onclick="copyAll()">Copy All Data</button>
 <button class="btn btn-wa" onclick="shareWhatsApp()">WhatsApp এ পাঠান</button>
 <button class="btn btn-blue" onclick="downloadTXT()">Download TXT</button>
 <button class="btn btn-ghost" onclick="clearAll()">Clear</button>
 <p style="font-size:12px;color:var(--muted);margin:10px 0 0;">ভুল থাকলে উপরে হাতে ঠিক করে নিন, তারপর Copy করুন।</p>
 </div>
-
 <div id="anyResult" style="display:none">
 <label class="lbl">Extracted Text</label>
 <textarea id="anyText" placeholder="এখানে লেখা আসবে..."></textarea>
@@ -197,7 +148,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP',Inter,syst
 <button class="btn btn-blue" onclick="downloadTXTAny()">Download TXT</button>
 <button class="btn btn-ghost" onclick="clearAll()">Clear</button>
 </div>
-
 <div class="hist" id="histBox" style="display:none"><b>Recent History — শেষ ৫টা</b><div id="histList"></div></div>
 </div>
 <p class="foot">নিজের বা অনুমতি নিয়ে অন্যের ডকুমেন্ট ব্যবহার করুন।<br>MultiToolPro</p>
@@ -205,7 +155,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'MTP',Inter,syst
 <script>
 const OCR_API_KEY = 'K8345182998005988957';
 let mode='nid';
-let myFile=null, myFile2=null, myFile3=null, myFile4=null, myFileAny=null;
+let myFile=null, myFile2=null, myFileAny=null;
+const SCAN_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="3" y1="12" x2="21" y2="12"/></svg> ';
 function setMode(m){
   mode=m;
   document.getElementById('modeNid').classList.toggle('active',m==='nid');
@@ -214,23 +165,18 @@ function setMode(m){
   document.getElementById('anyBox').style.display=m==='any'?'block':'none';
   document.getElementById('result').style.display='none';
   document.getElementById('anyResult').style.display='none';
-  document.getElementById('status').innerText=m==='nid'?'NID Mode — 1টা বা 2টা NID দিন':'Any Photo Mode — 1টা ছবি দিন';
-  document.getElementById('extractBtn').innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><line x1="12" y1="3" x2="12" y2="21"/><circle cx="12" cy="12" r="2" fill="white"/></svg> '+(m==='nid'?'Extract Data':'Extract Text');
+  document.getElementById('status').innerText=m==='nid'?'NID Mode — Box 1 / Box 2 তে যেকোনো ছবি দিন':'Any Photo Mode — 1টা ছবি দিন';
+  document.getElementById('extractBtn').innerHTML=SCAN_ICON+(m==='nid'?'Extract Data':'Extract Text');
 }
 function bindFile(id, previewId, cb, msg){
   document.getElementById(id).addEventListener('change',e=>{ let f=e.target.files[0]; if(!f) return; cb(f); let img=document.getElementById(previewId); img.src=URL.createObjectURL(f); img.style.display='block'; document.getElementById('status').innerHTML=msg; });
 }
-bindFile('inp','preview',f=>myFile=f,'Person 1 সামনের ছবি Ready');
-bindFile('inpCam','preview',f=>myFile=f,'Person 1 Camera ছবি Ready');
-bindFile('inp2','preview2',f=>myFile2=f,'Person 1 পেছনের ছবি Ready');
-bindFile('inp2Cam','preview2',f=>myFile2=f,'Person 1 পেছনের ছবি Ready');
-bindFile('inp3','preview3',f=>myFile3=f,'Person 2 সামনের ছবি Ready — 2টা NID Mode চালু');
-bindFile('inp3Cam','preview3',f=>myFile3=f,'Person 2 সামনের ছবি Ready — 2টা NID Mode চালু');
-bindFile('inp4','preview4',f=>myFile4=f,'Person 2 পেছনের ছবি Ready');
-bindFile('inp4Cam','preview4',f=>myFile4=f,'Person 2 পেছনের ছবি Ready');
+bindFile('inp','preview',f=>myFile=f,'Box 1 Ready — Extract চাপুন');
+bindFile('inpCam','preview',f=>myFile=f,'Box 1 Camera Ready');
+bindFile('inp2','preview2',f=>myFile2=f,'Box 2 Ready — 2টা ছবি থেকে ডাটা আসবে');
+bindFile('inp2Cam','preview2',f=>myFile2=f,'Box 2 Camera Ready');
 bindFile('inpAny','previewAny',f=>myFileAny=f,'ছবি Ready — Extract চাপুন');
 bindFile('inpAnyCam','previewAny',f=>myFileAny=f,'ছবি Ready — Extract চাপুন');
-
 async function compressImage(file){
   return new Promise((res)=>{
     let img=new Image();
@@ -267,7 +213,7 @@ async function ocrFile(file){
 }
 async function runExtract(){
   let st=document.getElementById('status'), btn=document.getElementById('extractBtn'), prog=document.getElementById('prog'), bar=document.getElementById('progBar');
-  if(mode==='nid' && !myFile){ alert('আগে Person 1 এর সামনের ছবি দিন'); return; }
+  if(mode==='nid' && !myFile && !myFile2){ alert('আগে যেকোনো 1টা Box এ ছবি দিন'); return; }
   if(mode==='any' && !myFileAny){ alert('আগে 1টা ছবি দিন'); return; }
   btn.disabled=true; prog.style.display='block'; bar.style.width='20%';
   try{
@@ -279,35 +225,16 @@ async function runExtract(){
       st.innerHTML='<b>Done.</b> লেখা নিচে আসছে।';
       saveHistory('Any Photo', txt.slice(0,60));
     } else {
-      // Person 1 — যা দিবে তাই
-      st.innerHTML='Person 1 স্ক্যান হচ্ছে...';
-      let txt1=await ocrFile(myFile);
-      parseText(txt1,'');
-      if(myFile2){
-        st.innerHTML='Person 1 পেছনের ছবি থেকে ঠিকানা নেওয়া হচ্ছে...';
-        let txt2=await ocrFile(myFile2);
-        let addr=extractAddress(txt2);
-        if(addr) document.getElementById('f_addr').value=addr;
-      }
-      // Person 2 — থাকলে তবেই স্ক্যান হবে, না থাকলে স্কিপ
-      if(myFile3){
-        st.innerHTML='Person 2 স্ক্যান হচ্ছে... (2টা NID Mode)';
-        let txt3=await ocrFile(myFile3);
-        parseText(txt3,'2_');
-        document.getElementById('result2').style.display='block';
-        if(myFile4){
-          st.innerHTML='Person 2 পেছনের ছবি থেকে ঠিকানা নেওয়া হচ্ছে...';
-          let txt4=await ocrFile(myFile4);
-          let addr2=extractAddress(txt4);
-          if(addr2) document.getElementById('f2_addr').value=addr2;
-        }
-      } else {
-        document.getElementById('result2').style.display='none';
-      }
+      let combined='';
+      if(myFile){ st.innerHTML='Box 1 স্ক্যান হচ্ছে...'; combined+='\n'+await ocrFile(myFile); }
+      if(myFile2){ st.innerHTML='Box 2 স্ক্যান হচ্ছে...'; combined+='\n'+await ocrFile(myFile2); }
+      parseText(combined);
+      let addr=extractAddress(combined);
+      if(addr) document.getElementById('f_addr').value=addr;
       let r=document.getElementById('result'); r.style.display='block'; r.classList.remove('result-anim'); void r.offsetWidth; r.classList.add('result-anim');
-      st.innerHTML=myFile3 ? '<b>Done — 2টা NID Extract হইছে।</b>' : '<b>Done — 1টা NID Extract হইছে।</b>';
+      st.innerHTML=myFile2 ? '<b>Done — 2টা ছবি মিলায় ডাটা আসছে।</b>' : '<b>Done — 1টা ছবি থেকে ডাটা আসছে।</b>';
       let nm=document.getElementById('f_nameEn').value||document.getElementById('f_nameBn').value||'NID';
-      saveHistory(nm + (myFile3 ? ' + Person 2' : ''), document.getElementById('f_nid').value||'');
+      saveHistory(nm, document.getElementById('f_nid').value||'');
     }
   }catch(e){ st.innerHTML='Error: '+e.message; }
   btn.disabled=false; prog.style.display='none'; renderHistory();
@@ -319,9 +246,7 @@ function extractAddress(text){
   let long=lines.filter(l=>l.length>25).sort((a,b)=>b.length-a.length)[0];
   return long||'';
 }
-function parseText(text, prefix){
-  let p=prefix||'';
-  let getId=(base)=> p ? 'f2_'+base : 'f_'+base;
+function parseText(text){
   let lines=text.split('\n').map(s=>s.trim()).filter(Boolean);
   let full=lines.join(' ');
   function clean(s){ return s.replace(/[^\u0980-\u09FFa-zA-Z0-9 \.\-\,]/g,' ').replace(/\s+/g,' ').trim(); }
@@ -356,20 +281,14 @@ function parseText(text, prefix){
   let father=afterLabelFuzzy(['পিতা','Father']);
   let mother=afterLabelFuzzy(['মাতা','Mother']);
   if(nameBn && nameBn.length>30) nameBn=nameBn.split(' ').slice(-3).join(' ');
-  if(nameBn) document.getElementById(getId('nameBn')).value=nameBn;
-  if(nameEn) document.getElementById(getId('nameEn')).value=nameEn;
-  if(father) document.getElementById(getId('father')).value=father;
-  if(mother) document.getElementById(getId('mother')).value=mother;
-  if(dob) document.getElementById(getId('dob')).value=dob;
-  if(nid) document.getElementById(getId('nid')).value=nid;
+  if(nameBn) document.getElementById('f_nameBn').value=nameBn;
+  if(nameEn) document.getElementById('f_nameEn').value=nameEn;
+  if(father) document.getElementById('f_father').value=father;
+  if(mother) document.getElementById('f_mother').value=mother;
+  if(dob) document.getElementById('f_dob').value=dob;
+  if(nid) document.getElementById('f_nid').value=nid;
 }
-function getAllText(){
-  let t1='--- Person 1 ---\nনাম (বাংলা): '+document.getElementById('f_nameBn').value+'\nName: '+document.getElementById('f_nameEn').value+'\nবাবা: '+document.getElementById('f_father').value+'\nমা: '+document.getElementById('f_mother').value+'\nDOB: '+document.getElementById('f_dob').value+'\nঠিকানা: '+document.getElementById('f_addr').value+'\nNID: '+document.getElementById('f_nid').value;
-  if(myFile3){
-    t1+='\n\n--- Person 2 ---\nনাম (বাংলা): '+document.getElementById('f2_nameBn').value+'\nName: '+document.getElementById('f2_nameEn').value+'\nবাবা: '+document.getElementById('f2_father').value+'\nমা: '+document.getElementById('f2_mother').value+'\nDOB: '+document.getElementById('f2_dob').value+'\nঠিকানা: '+document.getElementById('f2_addr').value+'\nNID: '+document.getElementById('f2_nid').value;
-  }
-  return t1;
-}
+function getAllText(){ return 'নাম (বাংলা): '+document.getElementById('f_nameBn').value+'\nName: '+document.getElementById('f_nameEn').value+'\nবাবা: '+document.getElementById('f_father').value+'\nমা: '+document.getElementById('f_mother').value+'\nDOB: '+document.getElementById('f_dob').value+'\nঠিকানা: '+document.getElementById('f_addr').value+'\nNID: '+document.getElementById('f_nid').value; }
 function copyOne(id){ navigator.clipboard.writeText(document.getElementById(id).value); document.getElementById('status').innerHTML='<b>Copied.</b>'; }
 function copyAll(){ navigator.clipboard.writeText(getAllText()); document.getElementById('status').innerHTML='<b>All data copied.</b>'; }
 function copyAny(){ navigator.clipboard.writeText(document.getElementById('anyText').value); document.getElementById('status').innerHTML='<b>Text Copied.</b>'; }
@@ -378,11 +297,11 @@ function shareWhatsAppAny(){ let t=encodeURIComponent(document.getElementById('a
 function downloadTXT(){ let b=new Blob([getAllText()],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='nid-data.txt'; a.click(); }
 function downloadTXTAny(){ let b=new Blob([document.getElementById('anyText').value],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='extracted-text.txt'; a.click(); }
 function clearAll(){
-  ['f_nameBn','f_nameEn','f_father','f_mother','f_dob','f_nid','f_addr','f2_nameBn','f2_nameEn','f2_father','f2_mother','f2_dob','f2_nid','f2_addr'].forEach(id=>{ let el=document.getElementById(id); if(el) el.value=''; });
+  ['f_nameBn','f_nameEn','f_father','f_mother','f_dob','f_nid','f_addr'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('anyText').value='';
-  document.getElementById('result').style.display='none'; document.getElementById('result2').style.display='none'; document.getElementById('anyResult').style.display='none';
-  ['preview','preview2','preview3','preview4','previewAny'].forEach(id=>document.getElementById(id).style.display='none');
-  myFile=null; myFile2=null; myFile3=null; myFile4=null; myFileAny=null;
+  document.getElementById('result').style.display='none'; document.getElementById('anyResult').style.display='none';
+  ['preview','preview2','previewAny'].forEach(id=>document.getElementById(id).style.display='none');
+  myFile=null; myFile2=null; myFileAny=null;
   document.getElementById('status').innerText='Ready to scan';
 }
 function saveHistory(title, sub){
