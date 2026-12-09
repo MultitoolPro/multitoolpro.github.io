@@ -11,36 +11,72 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:640px;margin:0 auto;padding:16px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
-.brand{font-weight:800;letter-spacing:-.02em;font-size:14px;word-break:break-word}
-.brand span{color:var(--muted);font-weight:500}
-.back{color:var(--ink);text-decoration:none;font-size:13px;border:1px solid var(--line);background:#fff;padding:7px 10px;border-radius:999px;white-space:nowrap}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.04);overflow:hidden}
-h1{font-size:26px;letter-spacing:-.03em;margin:0;line-height:1.15;word-break:break-word}
-.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:8px 0 0;word-break:break-word}
-.hint{background:var(--warn);border:1px solid #fde68a;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.7;margin-top:16px;overflow:hidden;word-break:break-word}
-.drop{margin-top:16px;border:1.5px dashed #9ca3af;border-radius:12px;padding:18px 12px;text-align:center;cursor:pointer;background:#fafafa;overflow:hidden;word-break:break-word;display:block}
-.drop b{font-size:15px}
-.drop small{color:var(--muted)}
-#preview{width:100%;border-radius:10px;display:none;margin:14px 0;max-height:300px;object-fit:contain;background:#fafafa;border:1px solid var(--line)}
-.btn{width:100%;padding:13px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid var(--ink)}
-.btn-main{background:var(--ink);color:#fff}
-.btn-main:disabled{opacity:.5}
-.btn-copy{background:#fff;color:var(--ink);padding:10px 14px;width:auto;white-space:nowrap;border:1px solid var(--ink);border-radius:10px;font-weight:700;cursor:pointer}
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NID Data Extractor — MultiToolPro</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc;--paper:#fff;--ok:#059669;--warn-bg:#fffbeb;--warn-line:#fde68a;--wa:#16a34a;--blue:#2563eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 18px;animation:fadeDown .5s ease both}
+.brand{font-weight:800;font-size:14px;letter-spacing:-.02em}.brand span{color:var(--muted);font-weight:500}
+.back{color:var(--ink);text-decoration:none;font-size:13px;border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:999px;white-space:nowrap;transition:.2s}
+.back:hover{border-color:#cbd5e1;transform:translateY(-1px)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 1px 3px rgba(15,23,42,.04),0 10px 30px rgba(15,23,42,.04);overflow:hidden;animation:fadeUp .55s cubic-bezier(.22,1,.36,1) both}
+h1{font-size:27px;letter-spacing:-.03em;margin:0;line-height:1.15}
+.sub{color:var(--muted);font-size:14px;line-height:1.65;margin:8px 0 0}
+.trust{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.trust span{font-size:12px;font-weight:600;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;padding:5px 10px;border-radius:999px;animation:fadeUp .5s ease both}
+.hint{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:12px;padding:13px 14px;font-size:13px;line-height:1.7;margin-top:16px}
+.modes{display:flex;gap:8px;margin-top:18px;background:#f1f5f9;padding:4px;border-radius:12px}
+.modes button{flex:1;padding:11px;border-radius:9px;font-weight:700;cursor:pointer;border:none;background:transparent;font-size:14px;color:var(--muted);transition:.25s}
+.modes button.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08);transform:scale(1.01)}
+.drop{margin-top:14px;border:1.5px dashed #cbd5e1;border-radius:14px;padding:18px 12px;text-align:center;cursor:pointer;background:#fcfcfc;display:block;transition:.2s}
+.drop:hover{border-color:#94a3b8;background:#f8fafc;transform:translateY(-1px)}
+.drop:active{transform:scale(.99)}
+.drop b{font-size:15px}.drop small{color:var(--muted)}
+#preview,#preview2,#previewAny{width:100%;border-radius:12px;display:none;margin:10px 0;max-height:260px;object-fit:contain;background:#fafafa;border:1px solid var(--line);animation:fadeIn .4s ease both}
+.btn{width:100%;padding:13px;border-radius:11px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid var(--ink);transition:.18s}
+.btn:active{transform:scale(.98)}
+.btn-main{background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.btn-main:hover{background:#1e293b}
+.btn-main:disabled{opacity:.6;cursor:wait}
+.btn-copy{background:#fff;color:var(--ink);padding:10px 14px;width:auto;white-space:nowrap;border:1px solid var(--line);border-radius:10px;font-weight:700;cursor:pointer}
+.btn-copy:hover{border-color:var(--ink)}
 .btn-green{background:var(--ok);border-color:var(--ok);color:#fff;margin-top:12px}
-.btn-ghost{background:#fff;color:var(--ink);margin-top:8px}
+.btn-ghost{background:#fff;color:var(--ink);margin-top:8px;border-color:var(--line)}
+.btn-wa{background:var(--wa);border-color:var(--wa);color:#fff;margin-top:8px}
+.btn-blue{background:var(--blue);border-color:var(--blue);color:#fff;margin-top:8px}
 #status{text-align:center;font-size:13px;color:var(--muted);margin:12px 0;min-height:18px;word-break:break-word}
 #status b{color:var(--ink)}
-.lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.lbl{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
 .row{display:flex;gap:8px}
-.row input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;outline:none;background:#fff}
-.row input:focus{border-color:#111827}
-details{margin-top:16px}
-summary{font-size:13px;cursor:pointer;color:var(--muted)}
-pre{white-space:pre-wrap;background:#f9fafb;border:1px solid var(--line);padding:12px;border-radius:10px;font-size:12px;line-height:1.6;word-break:break-word;overflow-wrap:anywhere}
+.row input,.row textarea{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:15px;outline:none;background:#fff;font-family:inherit;transition:.2s}
+.row input:focus,.row textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,23,42,.06)}
+#anyBox{display:none}
+#anyText{width:100%;min-height:180px;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.7;font-family:inherit;outline:none;resize:vertical}
+#anyText:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,23,42,.06)}
+.hist{margin-top:18px}
+.hist b{font-size:13px}
+.hist-item{border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13px;margin-top:8px;cursor:pointer;background:#fafafa;line-height:1.6;transition:.2s}
+.hist-item:hover{border-color:#cbd5e1;background:#fff;transform:translateY(-1px)}
 .foot{font-size:12px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.6}
-.progress{height:4px;background:#e5e7eb;border-radius:999px;overflow:hidden;display:none;margin-top:10px}
-.progress i{display:block;height:100%;background:#111827;width:0%}
-@media(max-width:480px){.card{padding:16px}h1{font-size:22px}}
+.progress{height:4px;background:#e2e8f0;border-radius:999px;overflow:hidden;display:none;margin-top:10px}
+.progress i{display:block;height:100%;background:var(--ink);width:0%;transition:width .3s ease;position:relative}
+.progress i::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:shimmer 1.2s infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.result-anim{animation:fadeUp .45s cubic-bezier(.22,1,.36,1) both}
+.field-anim{animation:fadeUp .4s ease both}
+.field-anim:nth-child(2){animation-delay:.05s}.field-anim:nth-child(3){animation-delay:.1s}.field-anim:nth-child(4){animation-delay:.15s}.field-anim:nth-child(5){animation-delay:.2s}.field-anim:nth-child(6){animation-delay:.25s}.field-anim:nth-child(7){animation-delay:.3s}
+@media(max-width:480px){.card{padding:18px}h1{font-size:23px}}
 </style>
 </head>
 <body>
@@ -48,110 +84,123 @@ pre{white-space:pre-wrap;background:#f9fafb;border:1px solid var(--line);padding
 <div class="topbar"><div class="brand">MultiToolPro <span>• Studio Tools</span></div><a class="back" href="index.html">← All Tools</a></div>
 <div class="card">
 <h1>NID Data Extractor</h1>
-<p class="sub">NID / জন্ম সনদের ছবি থেকে নাম, বাবা-মায়ের নাম, জন্ম তারিখ ও নম্বর অটো বের করুন।</p>
-<div class="hint"><b>ভালো রেজাল্টের জন্য</b><br>1. NID টেবিলে রেখে উপর থেকে সোজা ছবি তুলুন<br>2. আলোতে তুলুন, ছায়া ফেলবেন না<br>3. OCR Pro দিয়ে স্ক্যান হবে — 3-8 সেকেন্ড লাগবে</div>
-<label class="drop"><b>ছবি সিলেক্ট করুন</b><br><small>NID / জন্ম সনদ • JPG / PNG</small><input type="file" id="inp" accept="image/*" hidden></label>
+<p class="sub">NID / জন্ম সনদ থেকে ডাটা, অথবা যেকোনো ছবি থেকে লেখা — অটো বের করুন।</p>
+<div class="trust"><span>ছবি সার্ভারে সেভ হয় না</span><span>OCR Pro</span><span>Fast & Secure</span></div>
+<div class="hint"><b>ভালো রেজাল্টের জন্য</b><br>1. NID টেবিলে রেখে উপর থেকে সোজা ছবি তুলুন<br>2. আলোতে তুলুন, ছায়া ফেলবেন না<br>3. স্ক্যান হতে 3-8 সেকেন্ড লাগবে</div>
+<div class="modes">
+<button id="modeNid" class="active" onclick="setMode('nid')">NID / Birth Certificate</button>
+<button id="modeAny" onclick="setMode('any')">Any Photo → Text</button>
+</div>
+<div id="nidBox">
+<label class="drop"><b>সামনের ছবি — Camera / Gallery</b><br><small>NID সামনের পাশ • JPG / PNG</small><input type="file" id="inp" accept="image/*" capture="environment" hidden></label>
 <img id="preview">
+<label class="drop"><b>পেছনের ছবি (ঠিকানার জন্য) — Optional</b><br><small>NID পেছনের পাশ — Batch Mode</small><input type="file" id="inp2" accept="image/*" capture="environment" hidden></label>
+<img id="preview2">
+</div>
+<div id="anyBox">
+<label class="drop"><b>যেকোনো ছবি সিলেক্ট করুন</b><br><small>বই, ব্যানার, হাতে লেখা, প্রশ্ন — যেকোনো লেখা</small><input type="file" id="inpAny" accept="image/*" capture="environment" hidden></label>
+<img id="previewAny">
+</div>
 <button class="btn btn-main" id="extractBtn" onclick="runExtract()">Extract Data</button>
 <div class="progress" id="prog"><i id="progBar"></i></div>
 <p id="status">Ready to scan</p>
 <div id="result" style="display:none">
-<label class="lbl">নাম — বাংলা</label><div class="row"><input id="f_nameBn" placeholder="নাম (বাংলা)"><button class="btn-copy" onclick="copyOne('f_nameBn')">Copy</button></div>
-<label class="lbl">Name — English</label><div class="row"><input id="f_nameEn" placeholder="Name (English)"><button class="btn-copy" onclick="copyOne('f_nameEn')">Copy</button></div>
-<label class="lbl">বাবার নাম</label><div class="row"><input id="f_father" placeholder="বাবার নাম"><button class="btn-copy" onclick="copyOne('f_father')">Copy</button></div>
-<label class="lbl">মায়ের নাম</label><div class="row"><input id="f_mother" placeholder="মায়ের নাম"><button class="btn-copy" onclick="copyOne('f_mother')">Copy</button></div>
-<label class="lbl">জন্ম তারিখ</label><div class="row"><input id="f_dob" placeholder="যেমন: 14 Mar 1943"><button class="btn-copy" onclick="copyOne('f_dob')">Copy</button></div>
-<label class="lbl">NID / Birth No.</label><div class="row"><input id="f_nid" placeholder="10 / 13 / 17 Digit"><button class="btn-copy" onclick="copyOne('f_nid')">Copy</button></div>
+<div class="field-anim"><label class="lbl">নাম — বাংলা</label><div class="row"><input id="f_nameBn" placeholder="নাম (বাংলা)"><button class="btn-copy" onclick="copyOne('f_nameBn')">Copy</button></div></div>
+<div class="field-anim"><label class="lbl">Name — English</label><div class="row"><input id="f_nameEn" placeholder="Name (English)"><button class="btn-copy" onclick="copyOne('f_nameEn')">Copy</button></div></div>
+<div class="field-anim"><label class="lbl">বাবার নাম</label><div class="row"><input id="f_father" placeholder="বাবার নাম"><button class="btn-copy" onclick="copyOne('f_father')">Copy</button></div></div>
+<div class="field-anim"><label class="lbl">মায়ের নাম</label><div class="row"><input id="f_mother" placeholder="মায়ের নাম"><button class="btn-copy" onclick="copyOne('f_mother')">Copy</button></div></div>
+<div class="field-anim"><label class="lbl">জন্ম তারিখ</label><div class="row"><input id="f_dob" placeholder="যেমন: 14 Mar 1943"><button class="btn-copy" onclick="copyOne('f_dob')">Copy</button></div></div>
+<div class="field-anim"><label class="lbl">ঠিকানা</label><div class="row"><textarea id="f_addr" rows="2" placeholder="ঠিকানা (পেছনের ছবি থেকে)"></textarea><button class="btn-copy" onclick="copyOne('f_addr')">Copy</button></div></div>
+<div class="field-anim"><label class="lbl">NID / Birth No.</label><div class="row"><input id="f_nid" placeholder="10 / 13 / 17 Digit"><button class="btn-copy" onclick="copyOne('f_nid')">Copy</button></div></div>
 <button class="btn btn-green" onclick="copyAll()">Copy All Data</button>
+<button class="btn btn-wa" onclick="shareWhatsApp()">WhatsApp এ পাঠান</button>
+<button class="btn btn-blue" onclick="downloadTXT()">Download TXT</button>
 <button class="btn btn-ghost" onclick="clearAll()">Clear</button>
 <p style="font-size:12px;color:var(--muted);margin:10px 0 0;">ভুল থাকলে উপরে হাতে ঠিক করে নিন, তারপর Copy করুন।</p>
 </div>
-<details><summary>Raw OCR Text দেখুন</summary><pre id="raw"></pre></details>
+<div id="anyResult" style="display:none">
+<label class="lbl">Extracted Text</label>
+<textarea id="anyText" placeholder="এখানে লেখা আসবে..."></textarea>
+<button class="btn btn-green" onclick="copyAny()">Copy Text</button>
+<button class="btn btn-wa" onclick="shareWhatsAppAny()">WhatsApp এ পাঠান</button>
+<button class="btn btn-blue" onclick="downloadTXTAny()">Download TXT</button>
+<button class="btn btn-ghost" onclick="clearAll()">Clear</button>
+</div>
+<div class="hist" id="histBox" style="display:none"><b>Recent History — শেষ ৫টা</b><div id="histList"></div></div>
 </div>
 <p class="foot">নিজের বা অনুমতি নিয়ে অন্যের ডকুমেন্ট ব্যবহার করুন।<br>MultiToolPro — OCR Pro Powered</p>
 </div>
 <script>
 const OCR_API_KEY = 'K8345182998005988957';
-let myFile=null;
-document.getElementById('inp').addEventListener('change',e=>{
-  myFile=e.target.files[0]; if(!myFile) return;
-  let url=URL.createObjectURL(myFile);
-  let img=document.getElementById('preview'); img.src=url; img.style.display='block';
-  document.getElementById('status').innerHTML='Image ready — <b>Extract Data</b> চাপুন';
-});
-async function runOCRspace(file){
-  let form=new FormData();
-  form.append('file', file);
-  form.append('apikey', OCR_API_KEY);
-  form.append('language', 'ben');
-  form.append('isOverlayRequired', 'false');
-  form.append('scale', 'true');
-  form.append('OCREngine', '2');
-  let resp=await fetch('https://api.ocr.space/parse/image',{method:'POST',body:form});
-  let j=await resp.json();
-  if(j.IsErroredOnProcessing) throw new Error(j.ErrorMessage?.[0]||'OCR Error');
-  let txt=j.ParsedResults?.[0]?.ParsedText||'';
-  document.getElementById('raw').innerText=txt;
-  parseText(txt);
-  if(document.getElementById('f_nid').value || document.getElementById('f_nameEn').value || document.getElementById('f_nameBn').value) return true;
-  return false;
+let mode='nid';
+let myFile=null, myFile2=null, myFileAny=null;
+function setMode(m){
+  mode=m;
+  document.getElementById('modeNid').classList.toggle('active',m==='nid');
+  document.getElementById('modeAny').classList.toggle('active',m==='any');
+  document.getElementById('nidBox').style.display=m==='nid'?'block':'none';
+  document.getElementById('anyBox').style.display=m==='any'?'block':'none';
+  document.getElementById('result').style.display='none';
+  document.getElementById('anyResult').style.display='none';
+  document.getElementById('status').innerText=m==='nid'?'NID Mode — সামনে + পেছনে ছবি দিন':'Any Photo Mode — যেকোনো ছবি দিন';
+  document.getElementById('extractBtn').innerText=m==='nid'?'Extract Data':'Extract Text';
 }
-async function preprocessImage(file){
-  return new Promise((resolve)=>{
-    let img=new Image();
-    img.onload=()=>{
-      let maxW=1800; let w=img.width,h=img.height;
-      if(w>maxW){ let r=maxW/w; w=maxW; h=h*r; }
-      let c=document.createElement('canvas'); c.width=w; c.height=h;
-      let ctx=c.getContext('2d'); ctx.drawImage(img,0,0,w,h);
-      let d=ctx.getImageData(0,0,w,h); let px=d.data;
-      for(let i=0;i<px.length;i+=4){
-        let g=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
-        g=(g-128)*1.2+128+8; if(g<0) g=0; if(g>255) g=255;
-        px[i]=g; px[i+1]=g; px[i+2]=g;
-      }
-      ctx.putImageData(d,0,0);
-      c.toBlob(b=>resolve(b),'image/png');
-    };
-    img.src=URL.createObjectURL(file);
-  });
+document.getElementById('inp').addEventListener('change',e=>{ myFile=e.target.files[0]; if(!myFile) return; let img=document.getElementById('preview'); img.src=URL.createObjectURL(myFile); img.style.display='block'; document.getElementById('status').innerHTML='সামনের ছবি Ready — <b>Extract</b> চাপুন'; });
+document.getElementById('inp2').addEventListener('change',e=>{ myFile2=e.target.files[0]; if(!myFile2) return; let img=document.getElementById('preview2'); img.src=URL.createObjectURL(myFile2); img.style.display='block'; document.getElementById('status').innerHTML='পেছনের ছবিও Ready — Batch Mode চালু'; });
+document.getElementById('inpAny').addEventListener('change',e=>{ myFileAny=e.target.files[0]; if(!myFileAny) return; let img=document.getElementById('previewAny'); img.src=URL.createObjectURL(myFileAny); img.style.display='block'; document.getElementById('status').innerHTML='ছবি Ready — <b>Extract Text</b> চাপুন'; });
+async function ocrFile(file){
+  try{
+    let form=new FormData(); form.append('file',file); form.append('apikey',OCR_API_KEY); form.append('language','ben'); form.append('isOverlayRequired','false'); form.append('scale','true'); form.append('OCREngine','2');
+    let resp=await fetch('https://api.ocr.space/parse/image',{method:'POST',body:form});
+    let j=await resp.json();
+    let txt=j.ParsedResults?.[0]?.ParsedText||'';
+    if(txt.trim().length>3) return txt;
+  }catch(e){}
+  let {data:{text}}=await Tesseract.recognize(file,'ben+eng',{tessedit_pageseg_mode:'6'});
+  return text||'';
 }
 async function runExtract(){
-  if(!myFile){ alert('আগে ছবি সিলেক্ট করুন'); return; }
-  let st=document.getElementById('status'), btn=document.getElementById('extractBtn');
-  let prog=document.getElementById('prog'), bar=document.getElementById('progBar');
+  let st=document.getElementById('status'), btn=document.getElementById('extractBtn'), prog=document.getElementById('prog'), bar=document.getElementById('progBar');
+  if(mode==='nid' && !myFile){ alert('আগে সামনের ছবি দিন'); return; }
+  if(mode==='any' && !myFileAny){ alert('আগে ছবি দিন'); return; }
   btn.disabled=true; prog.style.display='block'; bar.style.width='20%';
   try{
-    st.innerHTML='✨ OCR Pro দিয়ে স্ক্যান হচ্ছে...';
-    try{
-      let ok=await runOCRspace(myFile);
-      if(ok){
-        document.getElementById('result').style.display='block';
-        st.innerHTML='<b>Done with OCR Pro.</b> ভুল থাকলে ঠিক করে নিন।';
-        btn.disabled=false; prog.style.display='none'; return;
+    if(mode==='any'){
+      st.innerHTML='OCR Pro দিয়ে লেখা তোলা হচ্ছে...';
+      let txt=await ocrFile(myFileAny);
+      document.getElementById('anyText').value=txt.trim();
+      let r=document.getElementById('anyResult'); r.style.display='block'; r.classList.remove('result-anim'); void r.offsetWidth; r.classList.add('result-anim');
+      st.innerHTML='<b>Done.</b> লেখা নিচে আসছে।';
+      saveHistory('Any Photo', txt.slice(0,60));
+    } else {
+      st.innerHTML='OCR Pro দিয়ে সামনের ছবি স্ক্যান হচ্ছে...';
+      let txt1=await ocrFile(myFile);
+      parseText(txt1);
+      if(myFile2){
+        st.innerHTML='পেছনের ছবি থেকে ঠিকানা নেওয়া হচ্ছে (Batch)...';
+        let txt2=await ocrFile(myFile2);
+        let addr=extractAddress(txt2);
+        if(addr) document.getElementById('f_addr').value=addr;
       }
-    }catch(e){ st.innerHTML='OCR Pro ফেল করছে, Free Mode এ যাচ্ছি... ('+e.message+')'; }
-    bar.style.width='40%';
-    let clean=await preprocessImage(myFile);
-    st.innerHTML='Scanning... <b>Free Mode</b>';
-    let {data:{text}}=await Tesseract.recognize(clean,'ben+eng',{tessedit_pageseg_mode:'6',logger:m=>{if(m.status==='recognizing text'){ bar.style.width=Math.round(m.progress*100)+'%'; st.innerHTML='Scanning... <b>'+Math.round(m.progress*100)+'%</b>'; }}});
-    document.getElementById('raw').innerText=text;
-    parseText(text);
-    if(!document.getElementById('f_nid').value && !document.getElementById('f_nameEn').value){
-      st.innerHTML='পরিষ্কার ছবিতে পাইনি, অরিজিনাল দিয়ে আবার চেষ্টা করছি...';
-      let r2=await Tesseract.recognize(myFile,'ben+eng',{tessedit_pageseg_mode:'6'});
-      document.getElementById('raw').innerText+='\n--- 2nd Try ---\n'+r2.data.text;
-      parseText(r2.data.text);
+      let r=document.getElementById('result'); r.style.display='block'; r.classList.remove('result-anim'); void r.offsetWidth; r.classList.add('result-anim');
+      st.innerHTML='<b>Done with OCR Pro.</b> ভুল থাকলে ঠিক করে নিন।';
+      let nm=document.getElementById('f_nameEn').value||document.getElementById('f_nameBn').value||'NID';
+      saveHistory(nm, document.getElementById('f_nid').value||'');
     }
-    document.getElementById('result').style.display='block';
-    st.innerHTML='<b>Done.</b> ভুল থাকলে উপরে ঠিক করে নিন।';
   }catch(e){ st.innerHTML='Error: '+e.message; }
-  btn.disabled=false; prog.style.display='none';
+  btn.disabled=false; prog.style.display='none'; renderHistory();
+}
+function extractAddress(text){
+  let lines=text.split('\n').map(s=>s.trim()).filter(Boolean);
+  let idx=lines.findIndex(l=>/ঠিকানা|Address/i.test(l));
+  if(idx>=0) return lines.slice(idx, idx+3).join(', ').replace(/ঠিকানা[:\s]*/i,'').trim();
+  let long=lines.filter(l=>l.length>25).sort((a,b)=>b.length-a.length)[0];
+  return long||'';
 }
 function parseText(text){
   let lines=text.split('\n').map(s=>s.trim()).filter(Boolean);
   let full=lines.join(' ');
-  function clean(s){ return s.replace(/[^\u0980-\u09FFa-zA-Z0-9 \.\-]/g,' ').replace(/\s+/g,' ').trim(); }
+  function clean(s){ return s.replace(/[^\u0980-\u09FFa-zA-Z0-9 \.\-\,]/g,' ').replace(/\s+/g,' ').trim(); }
   function afterLabelFuzzy(keywords){
     for(let l of lines){
       let low=l.toLowerCase();
@@ -190,17 +239,34 @@ function parseText(text){
   if(dob) document.getElementById('f_dob').value=dob;
   if(nid) document.getElementById('f_nid').value=nid;
 }
+function getAllText(){ return 'নাম (বাংলা): '+document.getElementById('f_nameBn').value+'\nName: '+document.getElementById('f_nameEn').value+'\nবাবা: '+document.getElementById('f_father').value+'\nমা: '+document.getElementById('f_mother').value+'\nDOB: '+document.getElementById('f_dob').value+'\nঠিকানা: '+document.getElementById('f_addr').value+'\nNID: '+document.getElementById('f_nid').value; }
 function copyOne(id){ navigator.clipboard.writeText(document.getElementById(id).value); document.getElementById('status').innerHTML='<b>Copied.</b>'; }
-function copyAll(){
-  let t=document.getElementById('f_nameBn').value+'\n'+document.getElementById('f_nameEn').value+'\n'+document.getElementById('f_father').value+'\n'+document.getElementById('f_mother').value+'\n'+document.getElementById('f_dob').value+'\n'+document.getElementById('f_nid').value;
-  navigator.clipboard.writeText(t); document.getElementById('status').innerHTML='<b>All data copied.</b>';
-}
+function copyAll(){ navigator.clipboard.writeText(getAllText()); document.getElementById('status').innerHTML='<b>All data copied.</b>'; }
+function copyAny(){ navigator.clipboard.writeText(document.getElementById('anyText').value); document.getElementById('status').innerHTML='<b>Text Copied.</b>'; }
+function shareWhatsApp(){ let t=encodeURIComponent(getAllText()); window.open('https://wa.me/?text='+t,'_blank'); }
+function shareWhatsAppAny(){ let t=encodeURIComponent(document.getElementById('anyText').value); window.open('https://wa.me/?text='+t,'_blank'); }
+function downloadTXT(){ let b=new Blob([getAllText()],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='nid-data.txt'; a.click(); }
+function downloadTXTAny(){ let b=new Blob([document.getElementById('anyText').value],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='extracted-text.txt'; a.click(); }
 function clearAll(){
-  ['f_nameBn','f_nameEn','f_father','f_mother','f_dob','f_nid'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('raw').innerText=''; document.getElementById('result').style.display='none';
-  document.getElementById('preview').style.display='none'; myFile=null;
+  ['f_nameBn','f_nameEn','f_father','f_mother','f_dob','f_nid','f_addr'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('anyText').value='';
+  document.getElementById('result').style.display='none'; document.getElementById('anyResult').style.display='none';
+  ['preview','preview2','previewAny'].forEach(id=>document.getElementById(id).style.display='none');
+  myFile=null; myFile2=null; myFileAny=null;
   document.getElementById('status').innerText='Ready to scan';
 }
+function saveHistory(title, sub){
+  try{ let h=JSON.parse(localStorage.getItem('mtp_nid_hist')||'[]'); h.unshift({title, sub, time:new Date().toLocaleString('bn-BD')}); h=h.slice(0,5); localStorage.setItem('mtp_nid_hist', JSON.stringify(h)); }catch(e){}
+}
+function renderHistory(){
+  try{
+    let h=JSON.parse(localStorage.getItem('mtp_nid_hist')||'[]');
+    if(!h.length) return;
+    document.getElementById('histBox').style.display='block';
+    document.getElementById('histList').innerHTML=h.map(x=>'<div class="hist-item"><b>'+x.title+'</b><br>'+x.sub+'<br><small style="color:#64748b;">'+x.time+'</small></div>').join('');
+  }catch(e){}
+}
+renderHistory();
 </script>
 </body>
 </html>
